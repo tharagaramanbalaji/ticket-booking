@@ -6,7 +6,7 @@ Customers can search upcoming events, book tickets, and view or cancel their boo
 
 ## Status
 
-**Phase 1: backend foundation is complete.** The API has a health endpoint, a shared error format, a database connection and migrations. This README grows with each phase.
+**Phase 2: authentication is complete.** Customers can register and log in, and an admin account is created from the environment settings. Events, bookings and the frontend come next.
 
 ## Technology
 
@@ -40,11 +40,15 @@ Prerequisites: Git, Docker with Docker Compose, Python 3.12, and Node.js 22.12 o
    cp .env.example .env
    ```
 
-3. Start PostgreSQL and the API. Migrations run automatically, and the API documentation opens at http://127.0.0.1:8000/docs.
+3. Start PostgreSQL and the API. Migrations run and the admin account is created automatically. The API documentation is at http://127.0.0.1:8000/docs.
 
    ```sh
    docker compose up -d --build
    ```
+
+### Admin account
+
+Registration only creates customers. The admin is created from `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` when the backend container starts. An existing admin is never changed, so editing `ADMIN_PASSWORD` later does not change the password.
 
 ### Working on the backend
 
@@ -57,6 +61,7 @@ pip install -r requirements-dev.txt
 
 pytest                           # creates and migrates its own test database
 alembic upgrade head             # applies migrations to the development database
+python -m app.auth.seed_admin    # creates the admin account
 uvicorn app.main:app --reload
 ```
 
@@ -66,7 +71,7 @@ After changing a model, generate a migration and review it before committing:
 alembic revision --autogenerate -m "describe the change"
 ```
 
-Instructions for the admin account and the frontend will be added with the phases that introduce them.
+Instructions for the frontend will be added with the phase that introduces it.
 
 ## My AI Usage
 
