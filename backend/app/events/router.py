@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import APIRouter, Depends
 
 from app.core.dependencies import DatabaseSession, require_admin
@@ -7,9 +9,14 @@ from app.events.schemas import EventRequest, EventResponse
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
+ADMIN_ONLY = [Depends(require_admin)]
 
-@router.post(
-    "", status_code=201, response_model=EventResponse, dependencies=[Depends(require_admin)]
-)
+
+@router.post("", status_code=201, response_model=EventResponse, dependencies=ADMIN_ONLY)
 def create_event(data: EventRequest, session: DatabaseSession) -> Event:
     return service.create_event(session, data)
+
+
+@router.put("/{event_id}", response_model=EventResponse, dependencies=ADMIN_ONLY)
+def update_event(event_id: uuid.UUID, data: EventRequest, session: DatabaseSession) -> Event:
+    return service.update_event(session, event_id, data)
