@@ -1,4 +1,5 @@
 import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -95,6 +96,31 @@ def auth_headers(create_user):
         return {"Authorization": f"Bearer {create_access_token(user.id)}"}
 
     return create
+
+
+@pytest.fixture
+def add_event(session):
+    """Store an event directly, including states the API would refuse to create."""
+    from app.events.models import Event
+
+    def add(**changes):
+        values = {
+            "event_code": "CHN-01",
+            "name": "Chennai Music Night",
+            "venue": "Music Academy",
+            "category": "concert",
+            "start_at": datetime.now(UTC) + timedelta(days=30),
+            "timezone": "Asia/Kolkata",
+            "ticket_price": 499,
+            "total_seats": 10,
+            "available_seats": 10,
+        }
+        event = Event(**values | changes)
+        session.add(event)
+        session.commit()
+        return event
+
+    return add
 
 
 @pytest.fixture
