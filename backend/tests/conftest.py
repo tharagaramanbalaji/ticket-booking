@@ -86,6 +86,18 @@ def create_user(session):
 
 
 @pytest.fixture
+def auth_headers(create_user):
+    """Headers of a new signed-in user with the given role."""
+    from app.core.security import create_access_token
+
+    def create(role):
+        user = create_user(email=f"{role}@example.com", role=role)
+        return {"Authorization": f"Bearer {create_access_token(user.id)}"}
+
+    return create
+
+
+@pytest.fixture
 def client(session):
     """Requests use their own sessions, as in production, so their commits are real."""
     from app.main import app
