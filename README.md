@@ -6,7 +6,7 @@ Customers can search upcoming events, book tickets, and view or cancel their boo
 
 ## Status
 
-**Phase 1: backend foundation.** The API has a health endpoint, a shared error format and a database connection. This README grows with each phase.
+**Phase 1: backend foundation is complete.** The API has a health endpoint, a shared error format, a database connection and migrations. This README grows with each phase.
 
 ## Technology
 
@@ -40,29 +40,33 @@ Prerequisites: Git, Docker with Docker Compose, Python 3.12, and Node.js 22.12 o
    cp .env.example .env
    ```
 
-3. Start PostgreSQL.
+3. Start PostgreSQL and the API. Migrations run automatically, and the API documentation opens at http://127.0.0.1:8000/docs.
 
    ```sh
-   docker compose up -d db
+   docker compose up -d --build
    ```
 
-4. Install the backend and run its tests. The test database is created automatically.
+### Working on the backend
 
-   ```sh
-   cd backend
-   python -m venv .venv
-   source .venv/bin/activate   # Windows: .venv\Scripts\activate
-   pip install -r requirements-dev.txt
-   pytest
-   ```
+To run the backend outside Docker, start only the database with `docker compose up -d db`. Then, from the `backend` folder:
 
-5. Start the API, then open http://127.0.0.1:8000/docs.
+```sh
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
 
-   ```sh
-   uvicorn app.main:app --reload
-   ```
+pytest                           # creates and migrates its own test database
+alembic upgrade head             # applies migrations to the development database
+uvicorn app.main:app --reload
+```
 
-Instructions for migrations, the admin account and the frontend will be added with the phases that introduce them.
+After changing a model, generate a migration and review it before committing:
+
+```sh
+alembic revision --autogenerate -m "describe the change"
+```
+
+Instructions for the admin account and the frontend will be added with the phases that introduce them.
 
 ## My AI Usage
 
