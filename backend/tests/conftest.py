@@ -1,6 +1,9 @@
 import os
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import create_engine, make_url, text
@@ -24,8 +27,13 @@ os.environ["DATABASE_URL"] = TEST_DATABASE_URL.render_as_string(hide_password=Fa
 
 
 @pytest.fixture(scope="session")
-def test_database():
-    """Create the test database on first use."""
+def alembic_config():
+    return Config(Path(__file__).parents[1] / "alembic.ini")
+
+
+@pytest.fixture(scope="session")
+def test_database(alembic_config):
+    """Create the test database on first use and bring its schema up to date."""
     name = TEST_DATABASE_URL.database
     # CREATE DATABASE cannot run inside a transaction.
     server = create_engine(TEST_DATABASE_URL.set(database="postgres"), isolation_level="AUTOCOMMIT")
@@ -35,6 +43,7 @@ def test_database():
             quoted_name = server.dialect.identifier_preparer.quote(name)
             connection.execute(text(f"CREATE DATABASE {quoted_name}"))
     server.dispose()
+    command.upgrade(alembic_config, "head")
     return name
 
 
