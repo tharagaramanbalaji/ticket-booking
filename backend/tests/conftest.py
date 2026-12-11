@@ -24,6 +24,8 @@ if not (TEST_DATABASE_URL.database or "").endswith("_test"):
 
 # Set before the app is imported, so no test can reach the development database.
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL.render_as_string(hide_password=False)
+os.environ["JWT_SECRET_KEY"] = "a-key-that-is-only-used-by-the-tests"
+os.environ["ACCESS_TOKEN_EXPIRE_MINUTES"] = "30"
 
 
 @pytest.fixture(scope="session")
@@ -60,6 +62,27 @@ def session(test_database):
         for table in reversed(Base.metadata.sorted_tables):
             test_session.execute(table.delete())
         test_session.commit()
+
+
+@pytest.fixture
+def create_user(session):
+    """Create accounts that registration cannot, such as admins and inactive users."""
+    from app.auth.models import User, UserRole
+    from app.core.security import hash_password
+
+    def create(email="asha@example.com", role=UserRole.CUSTOMER, is_active=True):
+        user = User(
+            name="Asha Rao",
+            email=email,
+            password_hash=hash_password("correct horse battery"),
+            role=role,
+            is_active=is_active,
+        )
+        session.add(user)
+        session.commit()
+        return user
+
+    return create
 
 
 @pytest.fixture
