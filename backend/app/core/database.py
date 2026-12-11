@@ -6,7 +6,12 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from app.core.config import get_settings
 
 # pool_pre_ping replaces connections that died, for example after a database restart.
-engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+# The UTC setting makes PostgreSQL return every timestamp in UTC, whatever the server is set to.
+engine = create_engine(
+    get_settings().database_url,
+    pool_pre_ping=True,
+    connect_args={"options": "-c timezone=utc"},
+)
 SessionLocal = sessionmaker(engine)
 
 

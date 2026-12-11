@@ -1,5 +1,7 @@
 from alembic import context
 
+# Importing the models registers their tables, so Alembic can compare them with the database.
+from app.auth import models as auth_models  # noqa: F401
 from app.core.database import Base, engine
 
 with engine.connect() as connection:
