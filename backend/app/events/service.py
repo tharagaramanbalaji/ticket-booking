@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.core.pagination import PageParams, paginate
 from app.events.models import Event
-from app.events.schemas import MAX_SEATS, EventRequest
+from app.events.schemas import MAX_SEATS, EventRequest, EventSearchParams
 
 
 def create_event(session: Session, data: EventRequest) -> Event:
@@ -21,12 +21,27 @@ def create_event(session: Session, data: EventRequest) -> Event:
 
 
 def list_events(session: Session, params: PageParams) -> dict[str, Any]:
-    # The id decides between events that start together, so pages never overlap.
-    query = (
-        select(Event)
-        .where(Event.archived_at.is_(None), Event.start_at > datetime.now(UTC))
-        .order_by(Event.start_at, Event.id)
-    )
+    return paginate(session, _upcoming_events(), params)
+
+
+def search_events(session: Session, params: EventSearchParams) -> dict[str, Any]:
+    query = _upcoming_events()
+    for column, text in (
+        (Event.name, params.name),
+        (Event.venue, params.venue),
+        (Event.category, params.category),
+    ):
+        if text:
+            # autoescape makes % and _ ordinary characters instead of wildcards.
+            query = query.where(column.icontains(text, autoescape=True))
+    if params.start_date is not None:
+        query = query.where(Event.start_at >= params.start_date)
+    if params.end_date is not None:
+        query = query.where(Event.start_at <= params.end_date)
+    if params.min_price is not None:
+        query = query.where(Event.ticket_price >= params.min_price)
+    if params.max_price is not None:
+        query = query.where(Event.ticket_price <= params.max_price)
     return paginate(session, query, params)
 
 
@@ -91,6 +106,15 @@ def _lock_event(session: Session, event_id: uuid.UUID) -> Event:
     to save would undo the first.
     """
     return _find_event(session, _visible_event(event_id).with_for_update())
+
+
+def _upcoming_events() -> Select[tuple[Event]]:
+    # The id decides between events that start together, so pages never overlap.
+    return (
+        select(Event)
+        .where(Event.archived_at.is_(None), Event.start_at > datetime.now(UTC))
+        .order_by(Event.start_at, Event.id)
+    )
 
 
 def _visible_event(event_id: uuid.UUID) -> Select[tuple[Event]]:

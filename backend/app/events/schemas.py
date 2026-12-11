@@ -1,11 +1,12 @@
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Self
 from zoneinfo import available_timezones
 
-from pydantic import AfterValidator, Field
+from pydantic import AfterValidator, Field, StringConstraints, model_validator
 
+from app.core.pagination import PageParams
 from app.core.schemas import RequestModel, RequiredText, ResponseModel, UtcDatetime
 
 # Both limits are the largest values their database columns can store.
@@ -40,6 +41,35 @@ class EventRequest(RequestModel):
 
 class AddSeatsRequest(RequestModel):
     seats: Annotated[int, Field(strict=True, ge=1, le=MAX_SEATS)]
+
+
+# Blank is allowed and matches every event, so an empty search box needs no special handling.
+SearchText = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=200, pattern=r"^[^\x00]*$")
+]
+SearchPrice = Annotated[Decimal, Field(ge=0, **PRICE_DIGITS)]
+
+
+class EventSearchParams(PageParams):
+    name: SearchText | None = None
+    venue: SearchText | None = None
+    category: SearchText | None = None
+    start_date: UtcDatetime | None = None
+    end_date: UtcDatetime | None = None
+    min_price: SearchPrice | None = None
+    max_price: SearchPrice | None = None
+
+    @model_validator(mode="after")
+    def check_ranges(self) -> Self:
+        if self.start_date and self.end_date and self.start_date > self.end_date:
+            raise ValueError("start_date must not be after end_date")
+        if (
+            self.min_price is not None
+            and self.max_price is not None
+            and self.min_price > self.max_price
+        ):
+            raise ValueError("min_price must not be above max_price")
+        return self
 
 
 class EventResponse(ResponseModel):

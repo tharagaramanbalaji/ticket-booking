@@ -7,7 +7,12 @@ from app.core.dependencies import DatabaseSession, get_current_user, require_adm
 from app.core.pagination import Page, PageParams
 from app.events import service
 from app.events.models import Event
-from app.events.schemas import AddSeatsRequest, EventRequest, EventResponse
+from app.events.schemas import (
+    AddSeatsRequest,
+    EventRequest,
+    EventResponse,
+    EventSearchParams,
+)
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -20,6 +25,14 @@ def list_events(
     params: Annotated[PageParams, Query()], session: DatabaseSession
 ) -> dict[str, Any]:
     return service.list_events(session, params)
+
+
+# Declared before /{event_id}, which would otherwise treat "search" as an ID.
+@router.get("/search", response_model=Page[EventResponse], dependencies=SIGNED_IN)
+def search_events(
+    params: Annotated[EventSearchParams, Query()], session: DatabaseSession
+) -> dict[str, Any]:
+    return service.search_events(session, params)
 
 
 @router.get("/{event_id}", response_model=EventResponse, dependencies=SIGNED_IN)
