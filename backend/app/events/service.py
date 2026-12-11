@@ -1,11 +1,13 @@
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import Select, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.core.pagination import PageParams, paginate
 from app.events.models import Event
 from app.events.schemas import MAX_SEATS, EventRequest
 
@@ -16,6 +18,16 @@ def create_event(session: Session, data: EventRequest) -> Event:
     session.add(event)
     _commit_with_unique_code(session)
     return event
+
+
+def list_events(session: Session, params: PageParams) -> dict[str, Any]:
+    # The id decides between events that start together, so pages never overlap.
+    query = (
+        select(Event)
+        .where(Event.archived_at.is_(None), Event.start_at > datetime.now(UTC))
+        .order_by(Event.start_at, Event.id)
+    )
+    return paginate(session, query, params)
 
 
 def get_event(session: Session, event_id: uuid.UUID) -> Event:

@@ -1,8 +1,10 @@
 import uuid
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from app.core.dependencies import DatabaseSession, get_current_user, require_admin
+from app.core.pagination import Page, PageParams
 from app.events import service
 from app.events.models import Event
 from app.events.schemas import AddSeatsRequest, EventRequest, EventResponse
@@ -11,6 +13,13 @@ router = APIRouter(prefix="/api/events", tags=["events"])
 
 SIGNED_IN = [Depends(get_current_user)]
 ADMIN_ONLY = [Depends(require_admin)]
+
+
+@router.get("", response_model=Page[EventResponse], dependencies=SIGNED_IN)
+def list_events(
+    params: Annotated[PageParams, Query()], session: DatabaseSession
+) -> dict[str, Any]:
+    return service.list_events(session, params)
 
 
 @router.get("/{event_id}", response_model=EventResponse, dependencies=SIGNED_IN)
