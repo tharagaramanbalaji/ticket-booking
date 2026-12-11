@@ -12,7 +12,7 @@ Customers can search upcoming events, book tickets, and view or cancel their boo
 
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, TanStack Query
-- **Tests:** pytest, HTTPX, Vitest, React Testing Library
+- **Tests:** pytest, HTTPX2, Vitest, React Testing Library
 - **Local environment:** Docker Compose
 
 ## Design
