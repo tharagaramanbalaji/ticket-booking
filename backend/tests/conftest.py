@@ -48,7 +48,23 @@ def test_database(alembic_config):
 
 
 @pytest.fixture
-def client():
+def session(test_database):
+    """A session for arranging and checking data. All rows are deleted after the test."""
+    from app.core.database import Base, SessionLocal
+
+    with SessionLocal() as test_session:
+        yield test_session
+
+        test_session.rollback()
+        # Children are deleted before the parents they refer to.
+        for table in reversed(Base.metadata.sorted_tables):
+            test_session.execute(table.delete())
+        test_session.commit()
+
+
+@pytest.fixture
+def client(session):
+    """Requests use their own sessions, as in production, so their commits are real."""
     from app.main import app
 
     with TestClient(app) as test_client:
