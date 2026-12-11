@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import Field, PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # The repository root. In a container this file is absent and real environment variables are used.
@@ -18,6 +19,9 @@ class Settings(BaseSettings):
     )
 
     database_url: str
+    # HS256 needs a key of at least 32 characters. This also rejects the .env.example placeholder.
+    jwt_secret_key: SecretStr = Field(min_length=32)
+    access_token_expire_minutes: PositiveInt = 30
 
 
 @lru_cache

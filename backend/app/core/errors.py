@@ -51,7 +51,9 @@ def _error_response(
 
 
 def _handle_app_error(request: Request, error: AppError) -> JSONResponse:
-    return _error_response(error.status_code, error.code, error.message, error.details)
+    # HTTP requires a 401 response to say which authentication method to use.
+    headers = {"WWW-Authenticate": "Bearer"} if error.status_code == 401 else None
+    return _error_response(error.status_code, error.code, error.message, error.details, headers)
 
 
 def _handle_validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
