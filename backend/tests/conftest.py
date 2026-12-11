@@ -1,10 +1,46 @@
+import os
+
 import pytest
 from fastapi.testclient import TestClient
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import create_engine, make_url, text
 
-from app.main import app
+from app.core.config import ENV_FILE
+
+
+class _TestSettings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore", hide_input_in_errors=True)
+
+    test_database_url: str
+
+
+TEST_DATABASE_URL = make_url(_TestSettings().test_database_url)
+
+if not (TEST_DATABASE_URL.database or "").endswith("_test"):
+    pytest.exit("TEST_DATABASE_URL must name a database ending in _test.", returncode=1)
+
+# Set before the app is imported, so no test can reach the development database.
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL.render_as_string(hide_password=False)
+
+
+@pytest.fixture(scope="session")
+def test_database():
+    """Create the test database on first use."""
+    name = TEST_DATABASE_URL.database
+    # CREATE DATABASE cannot run inside a transaction.
+    server = create_engine(TEST_DATABASE_URL.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    with server.connect() as connection:
+        query = text("SELECT 1 FROM pg_database WHERE datname = :name")
+        if connection.scalar(query, {"name": name}) is None:
+            quoted_name = server.dialect.identifier_preparer.quote(name)
+            connection.execute(text(f"CREATE DATABASE {quoted_name}"))
+    server.dispose()
+    return name
 
 
 @pytest.fixture
 def client():
+    from app.main import app
+
     with TestClient(app) as test_client:
         yield test_client
