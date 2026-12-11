@@ -6,7 +6,7 @@ Customers can search upcoming events, book tickets, and view or cancel their boo
 
 ## Status
 
-**Phase 0: specification and repository setup.** There is no application code yet. This README grows with each phase.
+**Phase 1: backend foundation.** The API has a health endpoint, a shared error format and a database connection. This README grows with each phase.
 
 ## Technology
 
@@ -21,7 +21,7 @@ The backend is a modular monolith with three features: `auth`, `events` and `boo
 
 Booking and cancellation lock the event row and run in a single transaction. That prevents overselling and stops a cancellation from returning seats twice.
 
-Once the backend exists, FastAPI will serve interactive API documentation at `/docs`.
+FastAPI serves interactive API documentation at `/docs`.
 
 ## Development setup
 
@@ -34,7 +34,7 @@ Prerequisites: Git, Docker with Docker Compose, Python 3.12, and Node.js 22.12 o
    cd ticket-booking
    ```
 
-2. Create your local configuration, then replace every `change-me` value in `.env`. Use the same database password in `POSTGRES_PASSWORD`, `DATABASE_URL` and `TEST_DATABASE_URL`.
+2. Create your local configuration, then replace every `change-me` value in `.env`. Use the same database password in `POSTGRES_PASSWORD`, `DATABASE_URL` and `TEST_DATABASE_URL`. If port 5432 is already in use, change `POSTGRES_PORT` and the port in both URLs.
 
    ```sh
    cp .env.example .env
@@ -46,7 +46,23 @@ Prerequisites: Git, Docker with Docker Compose, Python 3.12, and Node.js 22.12 o
    docker compose up -d db
    ```
 
-Instructions for the backend, migrations, admin account, frontend and tests will be added with the phases that introduce them.
+4. Install the backend and run its tests. The test database is created automatically.
+
+   ```sh
+   cd backend
+   python -m venv .venv
+   source .venv/bin/activate   # Windows: .venv\Scripts\activate
+   pip install -r requirements-dev.txt
+   pytest
+   ```
+
+5. Start the API, then open http://127.0.0.1:8000/docs.
+
+   ```sh
+   uvicorn app.main:app --reload
+   ```
+
+Instructions for migrations, the admin account and the frontend will be added with the phases that introduce them.
 
 ## My AI Usage
 
