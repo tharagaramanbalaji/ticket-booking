@@ -2,14 +2,20 @@ import uuid
 
 from fastapi import APIRouter, Depends
 
-from app.core.dependencies import DatabaseSession, require_admin
+from app.core.dependencies import DatabaseSession, get_current_user, require_admin
 from app.events import service
 from app.events.models import Event
 from app.events.schemas import AddSeatsRequest, EventRequest, EventResponse
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
+SIGNED_IN = [Depends(get_current_user)]
 ADMIN_ONLY = [Depends(require_admin)]
+
+
+@router.get("/{event_id}", response_model=EventResponse, dependencies=SIGNED_IN)
+def get_event(event_id: uuid.UUID, session: DatabaseSession) -> Event:
+    return service.get_event(session, event_id)
 
 
 @router.post("", status_code=201, response_model=EventResponse, dependencies=ADMIN_ONLY)

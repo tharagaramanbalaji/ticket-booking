@@ -1,7 +1,7 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -16,6 +16,11 @@ def create_event(session: Session, data: EventRequest) -> Event:
     session.add(event)
     _commit_with_unique_code(session)
     return event
+
+
+def get_event(session: Session, event_id: uuid.UUID) -> Event:
+    """Started events are included, so that their page can explain why booking is closed."""
+    return _find_event(session, _visible_event(event_id))
 
 
 def update_event(session: Session, event_id: uuid.UUID, data: EventRequest) -> Event:
@@ -73,9 +78,15 @@ def _lock_event(session: Session, event_id: uuid.UUID) -> Event:
     Without the lock, two requests could both read the same seat counts, and the second
     to save would undo the first.
     """
-    event = session.scalar(
-        select(Event).where(Event.id == event_id, Event.archived_at.is_(None)).with_for_update()
-    )
+    return _find_event(session, _visible_event(event_id).with_for_update())
+
+
+def _visible_event(event_id: uuid.UUID) -> Select[tuple[Event]]:
+    return select(Event).where(Event.id == event_id, Event.archived_at.is_(None))
+
+
+def _find_event(session: Session, query: Select[tuple[Event]]) -> Event:
+    event = session.scalar(query)
     if event is None:
         raise AppError(404, "EVENT_NOT_FOUND", "This event does not exist.")
     return event
