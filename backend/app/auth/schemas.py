@@ -9,12 +9,14 @@ from app.core.schemas import RequestModel, RequiredText, ResponseModel
 
 # Lowercased so that one person cannot register the same address twice.
 NormalizedEmail = Annotated[EmailStr, AfterValidator(str.lower)]
+PersonName = Annotated[RequiredText, Field(max_length=100)]
+NewPassword = Annotated[str, Field(min_length=8, max_length=128)]
 
 
 class RegisterRequest(RequestModel):
-    name: Annotated[RequiredText, Field(max_length=100)]
+    name: PersonName
     email: NormalizedEmail
-    password: Annotated[str, Field(min_length=8, max_length=128)]
+    password: NewPassword
 
 
 class LoginRequest(RequestModel):
