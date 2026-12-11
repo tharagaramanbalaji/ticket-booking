@@ -46,6 +46,13 @@ def update_event(session: Session, event_id: uuid.UUID, data: EventRequest) -> E
     return event
 
 
+def archive_event(session: Session, event_id: uuid.UUID) -> None:
+    """Hide an event for good. The row stays, because bookings refer to it."""
+    event = _lock_event(session, event_id)
+    event.archived_at = datetime.now(UTC)
+    session.commit()
+
+
 def _lock_event(session: Session, event_id: uuid.UUID) -> Event:
     """Load an event and make other changes to it wait until this transaction ends.
 
