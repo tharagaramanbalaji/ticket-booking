@@ -1,0 +1,25 @@
+import uuid
+from datetime import datetime
+from typing import Annotated
+
+from pydantic import AfterValidator, EmailStr, Field
+
+from app.auth.models import UserRole
+from app.core.schemas import RequestModel, RequiredText, ResponseModel
+
+# Lowercased so that one person cannot register the same address twice.
+NormalizedEmail = Annotated[EmailStr, AfterValidator(str.lower)]
+
+
+class RegisterRequest(RequestModel):
+    name: Annotated[RequiredText, Field(max_length=100)]
+    email: NormalizedEmail
+    password: Annotated[str, Field(min_length=8, max_length=128)]
+
+
+class UserResponse(ResponseModel):
+    id: uuid.UUID
+    name: str
+    email: str
+    role: UserRole
+    created_at: datetime
