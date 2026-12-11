@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.events.models import Event
-from app.events.schemas import EventRequest
+from app.events.schemas import MAX_SEATS, EventRequest
 
 
 def create_event(session: Session, data: EventRequest) -> Event:
@@ -51,6 +51,20 @@ def archive_event(session: Session, event_id: uuid.UUID) -> None:
     event = _lock_event(session, event_id)
     event.archived_at = datetime.now(UTC)
     session.commit()
+
+
+def add_seats(session: Session, event_id: uuid.UUID, seats: int) -> Event:
+    event = _lock_event(session, event_id)
+    _require_not_started(event)
+    if event.total_seats + seats > MAX_SEATS:
+        raise AppError(
+            400, "SEAT_LIMIT_EXCEEDED", f"An event can have at most {MAX_SEATS} seats."
+        )
+
+    event.total_seats += seats
+    event.available_seats += seats
+    session.commit()
+    return event
 
 
 def _lock_event(session: Session, event_id: uuid.UUID) -> Event:

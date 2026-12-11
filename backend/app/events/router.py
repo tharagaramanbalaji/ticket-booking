@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends
 from app.core.dependencies import DatabaseSession, require_admin
 from app.events import service
 from app.events.models import Event
-from app.events.schemas import EventRequest, EventResponse
+from app.events.schemas import AddSeatsRequest, EventRequest, EventResponse
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -25,3 +25,8 @@ def update_event(event_id: uuid.UUID, data: EventRequest, session: DatabaseSessi
 @router.delete("/{event_id}", status_code=204, dependencies=ADMIN_ONLY)
 def archive_event(event_id: uuid.UUID, session: DatabaseSession) -> None:
     service.archive_event(session, event_id)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventResponse, dependencies=ADMIN_ONLY)
+def add_seats(event_id: uuid.UUID, data: AddSeatsRequest, session: DatabaseSession) -> Event:
+    return service.add_seats(session, event_id, data.seats)

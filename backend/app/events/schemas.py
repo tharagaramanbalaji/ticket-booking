@@ -38,6 +38,10 @@ class EventRequest(RequestModel):
     total_seats: Annotated[int, Field(strict=True, ge=0, le=MAX_SEATS)]
 
 
+class AddSeatsRequest(RequestModel):
+    seats: Annotated[int, Field(strict=True, ge=1, le=MAX_SEATS)]
+
+
 class EventResponse(ResponseModel):
     id: uuid.UUID
     event_code: str
