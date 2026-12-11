@@ -6,7 +6,7 @@ Customers can search upcoming events, book tickets, and view or cancel their boo
 
 ## Status
 
-**Phase 2: authentication is complete.** Customers can register and log in, and an admin account is created from the environment settings. Events, bookings and the frontend come next.
+**Phase 3: event management is complete.** Customers can register, log in, and browse, search and filter upcoming events. Admins can create, update and archive events, and add seats. Bookings and the frontend come next.
 
 ## Technology
 
