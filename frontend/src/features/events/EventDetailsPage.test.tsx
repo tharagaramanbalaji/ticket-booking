@@ -24,7 +24,7 @@ test('the event page shows everything about the event', async () => {
   expect(screen.getByText('Mylapore Arts Hall, Chennai')).toBeInTheDocument()
   expect(screen.getByText(/Tue 20 Jan 2099 · 7:00 pm IST/)).toBeInTheDocument()
   expect(screen.getByText('per ticket').parentElement).toHaveTextContent('₹499 per ticket')
-  expect(screen.getByText('142 of 300 seats left')).toBeInTheDocument()
+  expect(screen.getByTestId('seats-left')).toHaveTextContent('142 of 300 seats left')
   expect(screen.getByRole('link', { name: 'All events' })).toHaveAttribute('href', '/')
 })
 

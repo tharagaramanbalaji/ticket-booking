@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import {
@@ -118,7 +118,7 @@ test('booking confirms the tickets and updates the seats left', async () => {
   expect(confirmation).toHaveTextContent('Booked: 2 tickets for ₹998.')
   expect(confirmation).toHaveTextContent('AB12CD34')
   expect(sent).toEqual([{ tickets: 2 }])
-  expect(await screen.findByText('140 of 300 seats left')).toBeInTheDocument()
+  await waitFor(() => expect(screen.getByTestId('seats-left')).toHaveTextContent('140 of 300 seats left'))
 })
 
 test('a booking refused for lack of seats explains why and shows the new count', async () => {
@@ -141,7 +141,7 @@ test('a booking refused for lack of seats explains why and shows the new count',
   await user.click(screen.getByRole('button', { name: 'Confirm booking' }))
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Only 1 seat is available.')
-  expect(await screen.findByText('1 of 300 seats left')).toBeInTheDocument()
+  await waitFor(() => expect(screen.getByTestId('seats-left')).toHaveTextContent('1 of 300 seats left'))
 })
 
 test('a booking refused because the event started explains why', async () => {

@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { makeEvent, mockEventSearch, page, signIn } from '../../test/fixtures'
 import { renderApp } from '../../test/render'
 
@@ -29,6 +29,7 @@ test('a date range covers the whole of both days', async () => {
   const { user, router } = renderApp('/')
   await screen.findByRole('article', { name: 'Margazhi Evening Concert' })
 
+  await user.click(screen.getByText('More filters'))
   await user.type(screen.getByLabelText('From'), '2099-01-20')
   await user.type(screen.getByLabelText('To'), '2099-01-21')
   await user.click(screen.getByRole('button', { name: 'Search' }))
@@ -42,7 +43,7 @@ test('a date range covers the whole of both days', async () => {
   })
 })
 
-test('category and price range are under more filters', async () => {
+test('dates, category and price range are under more filters', async () => {
   signIn()
   const queries = mockEventSearch()
   const { user } = renderApp('/')
@@ -78,9 +79,9 @@ test('backwards ranges are explained without searching', async () => {
   await screen.findByRole('article', { name: 'Margazhi Evening Concert' })
   const searchesBefore = queries.length
 
+  await user.click(screen.getByText('More filters'))
   await user.type(screen.getByLabelText('From'), '2099-02-01')
   await user.type(screen.getByLabelText('To'), '2099-01-01')
-  await user.click(screen.getByText('More filters'))
   await user.type(screen.getByLabelText('Lowest price (₹)'), '900')
   await user.type(screen.getByLabelText('Highest price (₹)'), '100')
   await user.click(screen.getByRole('button', { name: 'Search' }))
@@ -107,4 +108,23 @@ test('a search with no matches says so and can be cleared', async () => {
   expect(await screen.findByRole('article', { name: 'Everything again' })).toBeInTheDocument()
   expect(router.state.location.search).toBe('')
   expect(screen.getByLabelText('Search')).toHaveValue('')
+})
+
+test('on a wide screen the dates sit in the main row', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: true,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }))
+  signIn()
+  mockEventSearch()
+  renderApp('/?from=2099-01-20')
+  await screen.findByRole('article', { name: 'Margazhi Evening Concert' })
+
+  // Visible without opening "More filters", which stays closed.
+  expect(screen.getByLabelText('From')).toBeVisible()
+  expect(screen.getByLabelText('From')).toHaveValue('2099-01-20')
+  expect(screen.getByLabelText('Category')).not.toBeVisible()
+  vi.unstubAllGlobals()
 })
