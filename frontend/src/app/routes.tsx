@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router'
 import { AppShell } from '../components/layout/AppShell'
-import { LoggedOutOnly, RequireLogin } from '../features/auth/guards'
+import { CreateEventPage } from '../features/admin/CreateEventPage'
+import { LoggedOutOnly, RequireAdmin, RequireLogin } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { MyBookingsPage } from '../features/bookings/MyBookingsPage'
@@ -35,6 +36,14 @@ export const routes: RouteObject[] = [
       { index: true, element: <EventsPage /> },
       { path: 'events/:eventId', element: <EventDetailsPage /> },
       { path: 'bookings', element: <MyBookingsPage /> },
+      {
+        path: 'admin/events/new',
+        element: (
+          <RequireAdmin>
+            <CreateEventPage />
+          </RequireAdmin>
+        ),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

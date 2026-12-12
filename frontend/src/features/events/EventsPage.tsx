@@ -1,4 +1,5 @@
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useAuth } from '../auth/auth-context'
 import { Alert } from '../../components/ui/Alert'
 import { Pagination } from '../../components/ui/Pagination'
 import { apiQueryFromUrl, hasSearch, valuesFromUrl } from '../../lib/event-query'
@@ -9,6 +10,7 @@ import { EventStub } from './EventStub'
 export function EventsPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const events = useEventSearch(apiQueryFromUrl(params))
   const searching = hasSearch(params)
   const initial = valuesFromUrl(params)
@@ -23,8 +25,20 @@ export function EventsPage() {
 
   return (
     <section>
-      <h1 className="font-display text-4xl font-extrabold">What's on</h1>
-      <p className="mt-1 text-ink-soft">Upcoming events, soonest first. Seat counts are live.</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-4xl font-extrabold">What's on</h1>
+          <p className="mt-1 text-ink-soft">Upcoming events, soonest first. Seat counts are live.</p>
+        </div>
+        {user?.role === 'admin' && (
+          <Link
+            to="/admin/events/new"
+            className="rounded-[4px] bg-brand px-5 py-2.5 font-semibold text-stock no-underline hover:bg-brand-dark"
+          >
+            New event
+          </Link>
+        )}
+      </div>
 
       <div className="mt-6">
         {/* Remounted for each new URL, so the form always shows the search on screen. */}
