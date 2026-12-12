@@ -1,0 +1,43 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiRequest } from './api-client'
+
+export interface Booking {
+  id: string
+  event: {
+    id: string
+    name: string
+    venue: string
+    start_at: string
+    timezone: string
+    archived_at: string | null
+  }
+  tickets: number
+  unit_price_at_booking: string
+  total_price: string
+  status: 'confirmed' | 'cancelled'
+  booked_at: string
+  cancelled_at: string | null
+}
+
+/** A short reference a customer can read out, taken from the booking's id. */
+export function bookingReference(booking: Booking): string {
+  return booking.id.replace(/-/g, '').slice(0, 8).toUpperCase()
+}
+
+export function useBookTickets(eventId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (tickets: number) =>
+      apiRequest<Booking>(`/api/events/${encodeURIComponent(eventId)}/book`, {
+        method: 'POST',
+        body: { tickets },
+      }),
+    // Refresh the seat counts whether the booking worked or was refused for lack of seats.
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['events'] }),
+        queryClient.invalidateQueries({ queryKey: ['event', eventId] }),
+        queryClient.invalidateQueries({ queryKey: ['bookings'] }),
+      ]),
+  })
+}

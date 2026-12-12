@@ -1,12 +1,22 @@
+import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
+import { useAuth } from '../auth/auth-context'
+import { BookingPanel } from '../bookings/BookingPanel'
 import { formatEventTime, formatMoney } from '../../lib/format'
 import { stockFor } from '../../lib/ticket-stock'
 import { ApiError } from '../../services/api-client'
 import { hasStarted, useEvent } from '../../services/events'
 
+function Notice({ children }: { children: ReactNode }) {
+  return (
+    <p className="rounded-[4px] border-2 border-ink bg-stock/70 px-4 py-3 font-semibold">{children}</p>
+  )
+}
+
 export function EventDetailsPage() {
   const { eventId = '' } = useParams()
+  const { user } = useAuth()
   const event = useEvent(eventId)
 
   if (event.isPending) {
@@ -80,11 +90,17 @@ export function EventDetailsPage() {
           <p className="mt-1 text-lg font-semibold tabular-nums">
             {data.available_seats} of {data.total_seats} seats left
           </p>
-          {started && (
-            <p className="mt-5 rounded-[4px] border-2 border-ink bg-stock/70 px-4 py-3 font-semibold">
-              This event has started, so booking is closed.
-            </p>
-          )}
+          <div className="mt-5">
+            {started ? (
+              <Notice>This event has started, so booking is closed.</Notice>
+            ) : user?.role === 'admin' ? (
+              <Notice>Admins manage events but cannot book tickets.</Notice>
+            ) : data.available_seats === 0 ? (
+              <Notice>Sold out. Every seat has been booked.</Notice>
+            ) : (
+              <BookingPanel event={data} />
+            )}
+          </div>
         </aside>
       </article>
     </section>

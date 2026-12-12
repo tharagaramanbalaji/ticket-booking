@@ -1,20 +1,29 @@
-import { useId } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useId, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { useAuth } from '../auth/auth-context'
+import { BookingPanel } from '../bookings/BookingPanel'
 import { formatEventTime, formatMoney } from '../../lib/format'
-import type { EventData } from '../../services/events'
 import { stockFor } from '../../lib/ticket-stock'
+import type { EventData } from '../../services/events'
 
 const LOW_SEATS = 10
 
+/** One event as a printed ticket. Book opens the choice of tickets on the ticket itself. */
 export function EventStub({ event }: { event: EventData }) {
   const { user } = useAuth()
-  const navigate = useNavigate()
   const titleId = useId()
   const noteId = useId()
+  const panelId = useId()
+  const bookButton = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
   const isAdmin = user?.role === 'admin'
   const soldOut = event.available_seats === 0
   const low = !soldOut && event.available_seats <= LOW_SEATS
+
+  function close() {
+    setOpen(false)
+    bookButton.current?.focus()
+  }
 
   return (
     <article
@@ -48,11 +57,14 @@ export function EventStub({ event }: { event: EventData }) {
         </div>
         <div className="w-full">
           <button
+            ref={bookButton}
             type="button"
             disabled={soldOut || isAdmin}
             aria-describedby={isAdmin ? noteId : undefined}
-            onClick={() => navigate(`/events/${event.id}`)}
-            className="w-full rounded-[4px] bg-ink px-3 py-2 font-semibold text-stock transition-colors duration-150 hover:bg-brand disabled:cursor-not-allowed disabled:bg-transparent disabled:text-ink-soft disabled:outline-2 disabled:outline-dashed disabled:outline-ink/40"
+            aria-expanded={soldOut || isAdmin ? undefined : open}
+            aria-controls={open ? panelId : undefined}
+            onClick={() => (open ? close() : setOpen(true))}
+            className="w-full rounded-[4px] bg-ink px-3 py-2 font-semibold text-stock transition-colors duration-150 hover:bg-brand aria-expanded:bg-brand disabled:cursor-not-allowed disabled:bg-transparent disabled:text-ink-soft disabled:outline-2 disabled:outline-dashed disabled:outline-ink/40"
           >
             {soldOut ? 'Sold out' : 'Book'}
           </button>
@@ -63,6 +75,12 @@ export function EventStub({ event }: { event: EventData }) {
           )}
         </div>
       </div>
+
+      {open && (
+        <div id={panelId} className="col-span-2 border-t-2 border-dashed border-ink/55 px-5 py-5 sm:px-6">
+          <BookingPanel event={event} onClose={close} autoFocus />
+        </div>
+      )}
     </article>
   )
 }
