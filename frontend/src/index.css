@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+@import '@fontsource/anek-latin/700.css';
+@import '@fontsource/anek-latin/800.css';
+@import '@fontsource/hind-madurai/400.css';
+@import '@fontsource/hind-madurai/500.css';
+@import '@fontsource/hind-madurai/600.css';
+@import '@fontsource/courier-prime/700.css';
+
+/* The world: events printed on cinema ticket stock. */
+@theme {
+  --color-stock: #fdf6ee;
+  --color-paper: #ffffff;
+  --color-ink: #1d1a1a;
+  --color-ink-soft: #4a4242;
+  --color-rule: #d9cfc4;
+  --color-brand: #c2312f;
+  --color-brand-dark: #9f2321;
+  --color-rose: #f4c7cf;
+  --color-blue: #c9d8f2;
+  --color-yellow: #f6e2a6;
+  --color-success: #2f6b3f;
+
+  --font-display: 'Anek Latin', 'Hind Madurai', system-ui, sans-serif;
+  --font-sans: 'Hind Madurai', system-ui, sans-serif;
+  /* Rubber-stamp numbers: serials, seat counts, times and booking references. */
+  --font-stamp: 'Courier Prime', ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-stock);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-rose);
+    color: var(--color-ink);
+  }
+
+  input {
+    caret-color: var(--color-brand);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+}
+
+@utility perforation {
+  /* The dashed tear line used wherever a ticket would be torn. */
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--color-ink) 55%, transparent);
+}
