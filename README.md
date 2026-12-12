@@ -6,7 +6,7 @@ Customers can search upcoming events, book tickets, and view or cancel their boo
 
 ## Status
 
-**Phase 3: event management is complete.** Customers can register, log in, and browse, search and filter upcoming events. Admins can create, update and archive events, and add seats. Bookings and the frontend come next.
+**Phase 4: booking and cancellation are complete, so the backend API is finished.** Customers can register, log in, browse, search and filter upcoming events, book tickets, see their bookings and cancel them before the event starts. Admins can create, update and archive events, and add seats. The frontend comes next.
 
 ## Technology
 
