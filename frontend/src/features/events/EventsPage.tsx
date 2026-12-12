@@ -1,8 +1,67 @@
+import { useSearchParams } from 'react-router'
+import { Alert } from '../../components/ui/Alert'
+import { Pagination } from '../../components/ui/Pagination'
+import { useEventSearch } from '../../services/events'
+import { EventStub } from './EventStub'
+
 export function EventsPage() {
+  const [params] = useSearchParams()
+  const events = useEventSearch(params.toString())
+
+  const hrefFor = (target: number) => {
+    const next = new URLSearchParams(params)
+    if (target === 1) next.delete('page')
+    else next.set('page', String(target))
+    const query = next.toString()
+    return query ? `/?${query}` : '/'
+  }
+
   return (
     <section>
       <h1 className="font-display text-4xl font-extrabold">What's on</h1>
-      <p className="mt-2 text-ink-soft">Upcoming events, soonest first.</p>
+      <p className="mt-1 text-ink-soft">Upcoming events, soonest first. Seat counts are live.</p>
+
+      <div className="mt-8">
+        {events.isPending ? (
+          <>
+            <p role="status" className="sr-only">
+              Loading events…
+            </p>
+            <div aria-hidden className="grid gap-5 lg:grid-cols-2">
+              {[0, 1, 2, 3].map((n) => (
+                <div key={n} className="h-44 animate-pulse rounded-md bg-rule/50 motion-reduce:animate-none" />
+              ))}
+            </div>
+          </>
+        ) : events.isError ? (
+          <div className="max-w-xl space-y-4">
+            <Alert>{events.error.message}</Alert>
+            <button
+              type="button"
+              onClick={() => events.refetch()}
+              className="rounded-[4px] border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-stock"
+            >
+              Try again
+            </button>
+          </div>
+        ) : events.data.items.length === 0 ? (
+          <div className="rounded-md border-2 border-dashed border-ink/40 px-6 py-12 text-center">
+            <p className="font-display text-2xl font-extrabold">No upcoming events yet.</p>
+            <p className="mt-1 text-ink-soft">New shows appear here as soon as they are announced.</p>
+          </div>
+        ) : (
+          <>
+            <ul className="grid gap-5 lg:grid-cols-2">
+              {events.data.items.map((event) => (
+                <li key={event.id}>
+                  <EventStub event={event} />
+                </li>
+              ))}
+            </ul>
+            <Pagination page={events.data.page} totalPages={events.data.total_pages} hrefFor={hrefFor} />
+          </>
+        )}
+      </div>
     </section>
   )
 }

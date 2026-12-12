@@ -1,0 +1,68 @@
+import { useId } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useAuth } from '../auth/auth-context'
+import { formatEventTime, formatMoney } from '../../lib/format'
+import type { EventData } from '../../services/events'
+import { stockFor } from '../../lib/ticket-stock'
+
+const LOW_SEATS = 10
+
+export function EventStub({ event }: { event: EventData }) {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const titleId = useId()
+  const noteId = useId()
+  const isAdmin = user?.role === 'admin'
+  const soldOut = event.available_seats === 0
+  const low = !soldOut && event.available_seats <= LOW_SEATS
+
+  return (
+    <article
+      aria-labelledby={titleId}
+      className={`relative grid grid-cols-[1fr_auto] rounded-md ${stockFor(event.category)}`}
+    >
+      <div className="min-w-0 px-5 py-5 sm:px-6">
+        <p className="font-stamp text-xs tracking-[0.12em] uppercase">
+          {event.category} · {formatEventTime(event.start_at, event.timezone)}
+        </p>
+        <h2 id={titleId} className="mt-2 font-display text-2xl leading-tight font-extrabold text-balance">
+          <Link to={`/events/${event.id}`} className="hover:underline">
+            {event.name}
+          </Link>
+        </h2>
+        <p className="mt-1 text-ink-soft">{event.venue}</p>
+        <p className="mt-3 text-lg font-semibold tabular-nums">
+          {formatMoney(event.ticket_price)}
+          {event.ticket_price !== '0.00' && <span className="text-sm font-normal text-ink-soft"> per ticket</span>}
+        </p>
+      </div>
+
+      <div className="flex w-36 flex-col items-center justify-between gap-3 border-l-2 border-dashed border-ink/55 px-3 py-5 text-center sm:w-40">
+        <div>
+          <p className="font-stamp text-4xl leading-none font-bold tabular-nums">
+            {soldOut ? 'Nil' : event.available_seats}
+          </p>
+          <p className={`mt-1 text-sm ${low || soldOut ? 'font-semibold text-brand-dark' : 'text-ink-soft'}`}>
+            {soldOut ? 'Housefull' : low ? `Only ${event.available_seats} left` : 'seats left'}
+          </p>
+        </div>
+        <div className="w-full">
+          <button
+            type="button"
+            disabled={soldOut || isAdmin}
+            aria-describedby={isAdmin ? noteId : undefined}
+            onClick={() => navigate(`/events/${event.id}`)}
+            className="w-full rounded-[4px] bg-ink px-3 py-2 font-semibold text-stock transition-colors duration-150 hover:bg-brand disabled:cursor-not-allowed disabled:bg-transparent disabled:text-ink-soft disabled:outline-2 disabled:outline-dashed disabled:outline-ink/40"
+          >
+            {soldOut ? 'Sold out' : 'Book'}
+          </button>
+          {isAdmin && (
+            <p id={noteId} className="mt-1.5 text-xs text-ink-soft">
+              Admins cannot book tickets.
+            </p>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}
