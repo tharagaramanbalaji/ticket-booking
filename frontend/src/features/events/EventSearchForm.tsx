@@ -10,8 +10,9 @@ import {
   type SearchValues,
 } from '../../lib/event-query'
 
-// Wide screens keep the dates in the main row; on phones they wait under "More filters".
-const WIDE = '(min-width: 48rem)'
+// Laptop-wide screens keep the dates in the main row; narrower screens keep them under
+// "More filters", so the five fields never squeeze their placeholders.
+const WIDE = '(min-width: 64rem)'
 function subscribeToWidth(onChange: () => void) {
   if (!window.matchMedia) return () => {}
   const query = window.matchMedia(WIDE)
@@ -64,7 +65,7 @@ export function EventSearchForm({ initial }: { initial: SearchValues }) {
       className="rounded-md border-2 border-ink bg-paper p-4 sm:p-5"
     >
       {/* Name and place lead, so on a phone the first tickets still show above the fold. */}
-      <div className="grid gap-4 md:grid-cols-[2fr_1.5fr_1fr_1fr_auto] md:items-start">
+      <div className="grid gap-4 md:grid-cols-[2fr_1.5fr_auto] md:items-start lg:grid-cols-[2fr_1.5fr_1fr_1fr_auto]">
         <TextField label="Search" placeholder="Concerts, talks, shows…" {...field('name')} />
         <TextField label="Location" placeholder="Venue or city" {...field('venue')} />
         {wide && dates}
