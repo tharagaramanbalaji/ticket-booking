@@ -1,4 +1,5 @@
 import uuid
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
@@ -9,6 +10,7 @@ from app.auth.models import User
 from app.bookings.models import Booking, BookingStatus
 from app.core.errors import AppError
 from app.core.pagination import PageParams, paginate
+from app.events.models import Event
 from app.events.service import lock_event, require_not_started
 
 # The largest amount a NUMERIC(10, 2) column can store.
@@ -50,6 +52,31 @@ def book_tickets(session: Session, user: User, event_id: uuid.UUID, tickets: int
     )
     session.add(booking)
     event.available_seats -= tickets
+    session.commit()
+    return booking
+
+
+def cancel_booking(session: Session, user: User, booking_id: uuid.UUID) -> Booking:
+    """Cancel a booking and give its seats back to the event in one transaction."""
+    # A booking never moves to another event, so its event can be read without a lock.
+    event_id = session.scalar(select(Booking.event_id).where(Booking.id == booking_id))
+    if event_id is None:
+        raise AppError(404, "BOOKING_NOT_FOUND", "This booking does not exist.")
+
+    # Archived events are locked too: their bookings can be cancelled until the start.
+    event = session.scalar(select(Event).where(Event.id == event_id).with_for_update())
+    # Read only after the lock. If the same booking is cancelled twice at once, the
+    # second request then sees the first one's result instead of a stale copy.
+    booking = session.get(Booking, booking_id)
+    if booking.user_id != user.id:
+        raise AppError(403, "BOOKING_NOT_OWNED", "You can only cancel your own bookings.")
+    if booking.status is BookingStatus.CANCELLED:
+        raise AppError(409, "BOOKING_ALREADY_CANCELLED", "This booking is already cancelled.")
+    require_not_started(event)
+
+    booking.status = BookingStatus.CANCELLED
+    booking.cancelled_at = datetime.now(UTC)
+    event.available_seats += booking.tickets
     session.commit()
     return booking
 

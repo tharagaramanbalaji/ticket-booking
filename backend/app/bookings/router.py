@@ -27,3 +27,8 @@ def list_my_bookings(
     params: Annotated[PageParams, Query()], user: CurrentUser, session: DatabaseSession
 ) -> dict[str, Any]:
     return service.list_my_bookings(session, user, params)
+
+
+@router.post("/api/bookings/{booking_id}/cancel", response_model=BookingResponse)
+def cancel_booking(booking_id: uuid.UUID, user: CurrentUser, session: DatabaseSession) -> Booking:
+    return service.cancel_booking(session, user, booking_id)
