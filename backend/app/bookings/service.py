@@ -1,11 +1,14 @@
 import uuid
 from decimal import Decimal
+from typing import Any
 
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.orm import Session, joinedload
 
 from app.auth.models import User
 from app.bookings.models import Booking, BookingStatus
 from app.core.errors import AppError
+from app.core.pagination import PageParams, paginate
 from app.events.service import lock_event, require_not_started
 
 # The largest amount a NUMERIC(10, 2) column can store.
@@ -49,3 +52,16 @@ def book_tickets(session: Session, user: User, event_id: uuid.UUID, tickets: int
     event.available_seats -= tickets
     session.commit()
     return booking
+
+
+def list_my_bookings(session: Session, user: User, params: PageParams) -> dict[str, Any]:
+    """Every booking the user made, including cancelled ones and those for past or archived events."""
+    query = (
+        select(Booking)
+        .where(Booking.user_id == user.id)
+        # The event is loaded in the same query, not once per booking.
+        .options(joinedload(Booking.event))
+        # The id decides between bookings made at the same moment, so pages never overlap.
+        .order_by(Booking.booked_at.desc(), Booking.id.desc())
+    )
+    return paginate(session, query, params)

@@ -1,11 +1,13 @@
 import uuid
+from typing import Annotated, Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from app.bookings import service
 from app.bookings.models import Booking
 from app.bookings.schemas import BookingResponse, BookTicketsRequest
-from app.core.dependencies import CurrentCustomer, DatabaseSession
+from app.core.dependencies import CurrentCustomer, CurrentUser, DatabaseSession
+from app.core.pagination import Page, PageParams
 
 router = APIRouter(tags=["bookings"])
 
@@ -18,3 +20,10 @@ def book_tickets(
     session: DatabaseSession,
 ) -> Booking:
     return service.book_tickets(session, user, event_id, data.tickets)
+
+
+@router.get("/api/bookings/me", response_model=Page[BookingResponse])
+def list_my_bookings(
+    params: Annotated[PageParams, Query()], user: CurrentUser, session: DatabaseSession
+) -> dict[str, Any]:
+    return service.list_my_bookings(session, user, params)
