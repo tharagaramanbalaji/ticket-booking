@@ -153,9 +153,9 @@ test('archiving asks first, then returns to the events', async () => {
   const { user, router } = renderApp(`/events/${event.id}`)
 
   await user.click(await screen.findByRole('button', { name: 'Archive event' }))
-  const confirm = screen.getByRole('group', { name: 'Archive this event?' })
+  const confirm = screen.getByRole('group', { name: 'Archive Margazhi Evening Concert?' })
   expect(confirm).toHaveTextContent('Customers will no longer see it or be able to book it.')
-  await user.click(within(confirm).getByRole('button', { name: 'Yes, archive' }))
+  await user.click(within(confirm).getByRole('button', { name: 'Archive event' }))
 
   await waitFor(() => expect(router.state.location.pathname).toBe('/'))
   expect(requests).toEqual([{ method: 'DELETE', path: `/api/events/${event.id}`, body: null }])

@@ -30,7 +30,7 @@ test('a booking can be cancelled after confirming', async () => {
 
   await user.click(within(card).getByRole('button', { name: 'Cancel booking' }))
   expect(within(card).getByText('Cancel these 2 tickets? This cannot be undone.')).toBeInTheDocument()
-  await user.click(within(card).getByRole('button', { name: 'Yes, cancel' }))
+  await user.click(within(card).getByRole('button', { name: 'Cancel 2 tickets' }))
 
   expect(await within(card).findByText('Cancelled')).toBeInTheDocument()
   expect(cancelled).toEqual([booking.id])
@@ -87,7 +87,7 @@ test('a refused cancellation is explained', async () => {
   const card = await screen.findByRole('article', { name: 'Margazhi Evening Concert' })
 
   await user.click(within(card).getByRole('button', { name: 'Cancel booking' }))
-  await user.click(within(card).getByRole('button', { name: 'Yes, cancel' }))
+  await user.click(within(card).getByRole('button', { name: 'Cancel 2 tickets' }))
 
   expect(await within(card).findByRole('alert')).toHaveTextContent('This event has already started.')
 })
