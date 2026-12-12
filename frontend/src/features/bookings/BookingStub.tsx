@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { formatEventTime, formatMoney, isPast } from '../../lib/format'
@@ -14,21 +14,28 @@ export function BookingStub({ booking }: { booking: Booking }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const [announcement, setAnnouncement] = useState('')
   const cancel = useCancelBooking(booking.id, booking.event.id)
+  // Where focus goes once the confirmation closes, set just before closing it.
+  const focusAfterClose = useRef<'cancel-button' | 'heading' | null>(null)
+
+  useEffect(() => {
+    if (confirming || !focusAfterClose.current) return
+    // Keeping returns to the Cancel booking button; cancelling removes it, so the heading takes focus.
+    ;(focusAfterClose.current === 'heading' ? heading : cancelButton).current?.focus()
+    focusAfterClose.current = null
+  }, [confirming, cancelled])
 
   function keep() {
+    focusAfterClose.current = 'cancel-button'
     setConfirming(false)
     cancel.reset()
-    // Back to where the visitor was, rather than the top of the page.
-    requestAnimationFrame(() => cancelButton.current?.focus())
   }
 
   function confirmCancel() {
     cancel.mutate(undefined, {
       onSuccess: () => {
+        focusAfterClose.current = 'heading'
         setConfirming(false)
         setAnnouncement('Booking cancelled.')
-        // The buttons that had focus are gone, so focus moves to the booking it changed.
-        requestAnimationFrame(() => heading.current?.focus())
       },
     })
   }
