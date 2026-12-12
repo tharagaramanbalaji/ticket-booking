@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { AdmissionTicket } from '../../components/layout/AdmissionTicket'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
@@ -16,7 +16,6 @@ interface Errors {
 
 export function RegisterPage() {
   const { register } = useAuth()
-  const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -37,8 +36,8 @@ export function RegisterPage() {
 
     setBusy(true)
     try {
+      // Once logged in, LoggedOutOnly moves the user on to the events.
       await register(name.trim(), email.trim(), password)
-      navigate('/', { replace: true })
     } catch (error) {
       setBusy(false)
       if (!(error instanceof ApiError)) {

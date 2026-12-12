@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
@@ -14,8 +14,7 @@ interface Errors {
 }
 
 export function LoginPage() {
-  const { login } = useAuth()
-  const navigate = useNavigate()
+  const { login, notice } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<Errors>({})
@@ -34,8 +33,8 @@ export function LoginPage() {
 
     setBusy(true)
     try {
+      // Once logged in, LoggedOutOnly moves the user on to the page they asked for.
       await login(email.trim(), password)
-      navigate('/', { replace: true })
     } catch (error) {
       setPassword('')
       setFailure(error instanceof ApiError ? error.message : 'Something went wrong. Please try again.')
@@ -46,6 +45,11 @@ export function LoginPage() {
   return (
     <AdmissionTicket title="Log in to Sabha">
       <form noValidate onSubmit={submit} className="space-y-5">
+        {notice && !failure && (
+          <p role="status" className="rounded-[4px] border-2 border-ink bg-yellow px-4 py-3 font-semibold">
+            {notice}
+          </p>
+        )}
         {failure && <Alert>{failure}</Alert>}
         <TextField
           label="Email"

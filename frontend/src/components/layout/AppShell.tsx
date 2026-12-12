@@ -6,7 +6,7 @@ const navLink = ({ isActive }: { isActive: boolean }) =>
 
 /** The bar every signed-in page shares, torn from the page below by a perforation. */
 export function AppShell() {
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
   return (
     <div className="min-h-dvh">
       <header className="perforation border-b-2">
@@ -19,7 +19,16 @@ export function AppShell() {
               Events
             </NavLink>
           </nav>
-          {user && <p className="ml-auto font-semibold">{user.name}</p>}
+          <div className="ml-auto flex items-center gap-4">
+            <p className="font-semibold">{user?.name}</p>
+            <button
+              type="button"
+              onClick={logout}
+              className="rounded-[4px] px-2 py-1 font-semibold text-ink-soft underline underline-offset-4 hover:text-ink"
+            >
+              Log out
+            </button>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
