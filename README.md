@@ -6,7 +6,7 @@ Customers can search upcoming events, book tickets, and view or cancel their boo
 
 ## Status
 
-**Phase 4: booking and cancellation are complete, so the backend API is finished.** Customers can register, log in, browse, search and filter upcoming events, book tickets, see their bookings and cancel them before the event starts. Admins can create, update and archive events, and add seats. The frontend comes next.
+**Phase 5: the frontend foundation is in place.** The backend API is complete: customers can register, log in, browse, search and filter upcoming events, book tickets, see their bookings and cancel them before the event starts, and admins can create, update and archive events and add seats. In the web app, visitors can register, log in and log out, and every other page requires a login. The event, booking and admin screens come next.
 
 ## Technology
 
@@ -46,6 +46,12 @@ Prerequisites: Git, Docker with Docker Compose, Python 3.12, and Node.js 22.12 o
    docker compose up -d --build
    ```
 
+4. To start the web app as well, add the `app` profile. It opens at http://127.0.0.1:5173.
+
+   ```sh
+   docker compose --profile app up -d --build
+   ```
+
 ### Admin account
 
 Registration only creates customers. The admin is created from `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` when the backend container starts. An existing admin is never changed, so editing `ADMIN_PASSWORD` later does not change the password.
@@ -71,7 +77,19 @@ After changing a model, generate a migration and review it before committing:
 alembic revision --autogenerate -m "describe the change"
 ```
 
-Instructions for the frontend will be added with the phase that introduces it.
+### Working on the frontend
+
+With the backend running, from the `frontend` folder:
+
+```sh
+npm install
+npm run dev      # http://127.0.0.1:5173, with /api passed to the backend
+npm test         # Vitest and React Testing Library
+npm run lint     # oxlint
+npm run build    # type-checks and builds for production
+```
+
+The development server passes every `/api` request to `API_PROXY_TARGET`, or to http://127.0.0.1:8000 when it is not set, so the browser only ever talks to one address.
 
 ## My AI Usage
 
