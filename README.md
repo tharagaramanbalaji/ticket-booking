@@ -6,7 +6,7 @@ Customers can search upcoming events, book tickets, and view or cancel their boo
 
 ## Status
 
-**Phase 5: the frontend foundation is in place.** The backend API is complete: customers can register, log in, browse, search and filter upcoming events, book tickets, see their bookings and cancel them before the event starts, and admins can create, update and archive events and add seats. In the web app, visitors can register, log in and log out, and every other page requires a login. The event, booking and admin screens come next.
+**Phase 6: event discovery and booking work in the web app.** The backend API is complete: customers can register, log in, browse, search and filter upcoming events, book tickets, see their bookings and cancel them before the event starts, and admins can create, update and archive events and add seats. In the web app, signed-in customers can browse upcoming events, search by name, location, date, category and price, open an event, and book tickets with the total shown before they confirm. My Bookings and the admin screens come next.
 
 ## Technology
 
