@@ -2,9 +2,12 @@
 
 @import '@fontsource/anek-latin/700.css';
 @import '@fontsource/anek-latin/800.css';
+@import '@fontsource/anek-tamil/700.css';
+@import '@fontsource/anek-tamil/800.css';
 @import '@fontsource/hind-madurai/400.css';
 @import '@fontsource/hind-madurai/500.css';
 @import '@fontsource/hind-madurai/600.css';
+@import '@fontsource/hind-madurai/700.css';
 @import '@fontsource/courier-prime/700.css';
 
 /* The world: events printed on cinema ticket stock. */
@@ -21,7 +24,8 @@
   --color-yellow: #f6e2a6;
   --color-success: #2f6b3f;
 
-  --font-display: 'Anek Latin', 'Hind Madurai', system-ui, sans-serif;
+  /* Anek Tamil gives Tamil event names the same weight and voice as Latin ones. */
+  --font-display: 'Anek Latin', 'Anek Tamil', 'Hind Madurai', system-ui, sans-serif;
   --font-sans: 'Hind Madurai', system-ui, sans-serif;
   /* Rubber-stamp numbers: serials, seat counts, times and booking references. */
   --font-stamp: 'Courier Prime', ui-monospace, monospace;
@@ -54,3 +58,15 @@
   }
 }
 
+
+@layer components {
+  /* Steppers do this job, so the browser's own spinners are hidden. */
+  .no-spinner {
+    appearance: textfield;
+  }
+  .no-spinner::-webkit-inner-spin-button,
+  .no-spinner::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}

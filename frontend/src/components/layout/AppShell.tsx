@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../../features/auth/auth-context'
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
@@ -7,20 +7,26 @@ const navLink = ({ isActive }: { isActive: boolean }) =>
 /** The bar every signed-in page shares, torn from the page below by a perforation. */
 export function AppShell() {
   const { user, logout } = useAuth()
+  const { pathname } = useLocation()
   return (
     <div className="min-h-dvh">
       <header className="border-dashed border-ink/55 border-b-2">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-6xl items-center gap-x-6 px-4 py-4 sm:gap-x-8 sm:px-8">
           <Link to="/" className="font-display text-3xl font-extrabold text-brand no-underline">
             Sabha
           </Link>
           <nav aria-label="Main" className="flex gap-6">
-            <NavLink to="/" end className={navLink}>
+            {/* An event's own page still belongs to Events. */}
+            <NavLink
+              to="/"
+              className={() => navLink({ isActive: pathname === '/' || pathname.startsWith('/events/') })}
+            >
               Events
             </NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-4">
-            <p className="font-semibold">{user?.name}</p>
+            {/* On a phone the bar keeps to one row, so the name gives way to Log out. */}
+            <p className="hidden font-semibold sm:block">{user?.name}</p>
             <button
               type="button"
               onClick={logout}

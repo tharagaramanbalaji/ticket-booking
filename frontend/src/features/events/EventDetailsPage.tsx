@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { useAuth } from '../auth/auth-context'
 import { BookingPanel } from '../bookings/BookingPanel'
-import { formatEventTime, formatMoney } from '../../lib/format'
+import { formatEventTime, formatMoney, stampLine } from '../../lib/format'
 import { stockFor } from '../../lib/ticket-stock'
 import { ApiError } from '../../services/api-client'
 import { hasStarted, useEvent } from '../../services/events'
@@ -72,7 +72,7 @@ export function EventDetailsPage() {
       >
         <div className="px-6 py-7 sm:px-9 sm:py-9">
           <p className="font-stamp text-sm tracking-[0.12em] uppercase">
-            {data.category} · {formatEventTime(data.start_at, data.timezone)}
+            {stampLine(data.category, formatEventTime(data.start_at, data.timezone))}
           </p>
           <h1 id="event-title" className="mt-3 font-display text-4xl leading-tight font-extrabold text-balance sm:text-5xl">
             {data.name}
@@ -85,10 +85,26 @@ export function EventDetailsPage() {
           </p>
         </div>
 
-        <aside className="border-t-2 border-dashed border-ink/55 px-6 py-7 md:border-t-0 md:border-l-2 sm:px-8">
-          <p className="font-stamp text-sm tracking-[0.12em]">SEATS</p>
-          <p className="mt-1 text-lg font-semibold tabular-nums">
-            {data.available_seats} of {data.total_seats} seats left
+        {/* Notches punched where the perforation meets the edges: top and bottom beside the
+            stub on wide screens, left and right above it on narrow ones. */}
+        <span aria-hidden className="absolute top-0 right-80 hidden size-7 translate-x-1/2 -translate-y-1/2 rounded-full bg-stock md:block" />
+        <span aria-hidden className="absolute right-80 bottom-0 hidden size-7 translate-x-1/2 translate-y-1/2 rounded-full bg-stock md:block" />
+
+        <aside className="relative border-t-2 border-dashed border-ink/55 px-6 py-7 md:border-t-0 md:border-l-2 sm:px-8">
+          <span aria-hidden className="absolute top-0 left-0 size-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-stock md:hidden" />
+          <span aria-hidden className="absolute top-0 right-0 size-7 translate-x-1/2 -translate-y-1/2 rounded-full bg-stock md:hidden" />
+          <p data-testid="seats-left" className="tabular-nums">
+            <span className="block font-stamp text-5xl leading-none font-bold">
+              {data.available_seats === 0 ? 'Nil' : data.available_seats.toLocaleString('en-IN')}
+            </span>
+            <span
+              className={`mt-2 block font-stamp text-xs tracking-[0.12em] uppercase ${
+                data.available_seats <= 10 ? 'font-bold text-brand-dark' : ''
+              }`}
+            >
+              {' '}
+              of {data.total_seats.toLocaleString('en-IN')} seats left
+            </span>
           </p>
           <div className="mt-5">
             {started ? (

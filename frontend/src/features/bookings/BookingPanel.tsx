@@ -56,14 +56,24 @@ export function BookingPanel({ event, onClose, autoFocus = false }: BookingPanel
   if (booked) {
     return (
       <div className="space-y-3">
-        <div role="status" className="rounded-[4px] border-2 border-ink bg-stock px-4 py-3">
-          <p className="font-semibold">
-            Booked: {booked.tickets} {booked.tickets === 1 ? 'ticket' : 'tickets'} for{' '}
-            {formatMoney(booked.total_price)}.
-          </p>
-          <p className="mt-1 text-sm text-ink-soft">
-            Booking reference <span className="font-stamp font-bold tracking-[0.1em] text-ink">{bookingReference(booked)}</span>
-          </p>
+        {/* The kept half of the ticket: what was booked, then the reference behind a tear. */}
+        <div role="status" className="rounded-[4px] border-2 border-ink bg-stock">
+          <div className="flex items-start justify-between gap-3 px-4 py-3">
+            <p className="font-semibold">
+              Booked: {booked.tickets} {booked.tickets === 1 ? 'ticket' : 'tickets'} for{' '}
+              {formatMoney(booked.total_price)}.
+            </p>
+            <span
+              aria-hidden
+              className="-rotate-6 rounded-[3px] border-2 border-success px-2 py-0.5 font-stamp text-sm font-bold tracking-[0.16em] text-success"
+            >
+              BOOKED
+            </span>
+          </div>
+          <div className="border-t-2 border-dashed border-ink/55 px-4 py-3">
+            <p className="font-stamp text-xs tracking-[0.12em] text-ink-soft">BOOKING REFERENCE</p>
+            <p className="mt-0.5 font-stamp text-2xl font-bold tracking-[0.12em]">{bookingReference(booked)}</p>
+          </div>
         </div>
         <button
           type="button"
@@ -113,7 +123,7 @@ export function BookingPanel({ event, onClose, autoFocus = false }: BookingPanel
             }}
             aria-invalid={problem ? true : undefined}
             aria-describedby={problem ? messageId : undefined}
-            className={`h-11 w-20 rounded-[4px] border-2 bg-paper text-center font-stamp text-lg font-bold tabular-nums ${problem ? 'border-brand' : 'border-ink'}`}
+            className={`no-spinner h-11 w-20 rounded-[4px] border-2 bg-paper text-center font-stamp text-lg font-bold tabular-nums ${problem ? 'border-brand' : 'border-ink'}`}
           />
           <button
             type="button"

@@ -25,19 +25,23 @@ export function totalPrice(unitPrice: string, tickets: number): string {
   return `${Math.floor(paise / 100)}.${String(paise % 100).padStart(2, '0')}`
 }
 
-/** An event's start, in the event's own timezone, such as "Tue 20 Jan 2099 · 7:00 pm IST". */
+/**
+ * An event's start, in the event's own timezone, such as "Tue 20 Jan 2099 · 7:00 pm IST".
+ * The year is left out when it is the current year there.
+ */
 export function formatEventTime(startAt: string, timeZone: string): string {
   const moment = new Date(startAt)
-  const part = (options: Intl.DateTimeFormatOptions, type: Intl.DateTimeFormatPartTypes) =>
+  const part = (when: Date, options: Intl.DateTimeFormatOptions, type: Intl.DateTimeFormatPartTypes) =>
     new Intl.DateTimeFormat('en-IN', { timeZone, ...options })
-      .formatToParts(moment)
+      .formatToParts(when)
       .find((p) => p.type === type)?.value ?? ''
+  const thisYear = part(new Date(), { year: 'numeric' }, 'year') === part(moment, { year: 'numeric' }, 'year')
   const date = new Intl.DateTimeFormat('en-IN', {
     timeZone,
     weekday: 'short',
     day: 'numeric',
     month: 'short',
-    year: 'numeric',
+    year: thisYear ? undefined : 'numeric',
   })
     .formatToParts(moment)
     .filter((p) => p.type !== 'literal')
@@ -46,5 +50,16 @@ export function formatEventTime(startAt: string, timeZone: string): string {
   const time = new Intl.DateTimeFormat('en-IN', { timeZone, hour: 'numeric', minute: '2-digit' })
     .format(moment)
     .replace(/\s?(am|pm)$/i, (period) => ` ${period.trim().toLowerCase()}`)
-  return `${date} · ${time} ${part({ timeZoneName: 'short' }, 'timeZoneName')}`
+  return `${date} · ${time} ${part(moment, { timeZoneName: 'short' }, 'timeZoneName')}`
+}
+
+/**
+ * A stamped ticket line, such as "CONCERT · Tue 20 Jan · 7:00 pm IST". Spaces inside each
+ * part do not break, so a narrow ticket wraps only between parts, never mid-time.
+ */
+export function stampLine(...parts: string[]): string {
+  return parts
+    .flatMap((part) => part.split(' · '))
+    .map((part) => part.replace(/ /g, ' '))
+    .join(' · ')
 }

@@ -8,7 +8,10 @@ export function AdmissionTicket({ title, children }: { title: string; children: 
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-10">
       <div className="relative flex w-full max-w-[54rem] flex-col rounded-md bg-rose sm:flex-row-reverse">
-        <aside className="flex items-center justify-between border-b-2 border-dashed border-ink/55 px-6 py-5 sm:w-60 sm:flex-col sm:items-start sm:border-b-0 sm:border-l-2 sm:px-7 sm:py-9">
+        <aside className="relative flex items-center justify-between border-b-2 border-dashed border-ink/55 px-6 py-5 sm:w-60 sm:flex-col sm:items-start sm:border-b-0 sm:border-l-2 sm:px-7 sm:py-9">
+          {/* On a phone the perforation runs across, so its notches sit on the sides. */}
+          <span aria-hidden className="absolute bottom-0 left-0 size-6 -translate-x-1/2 translate-y-1/2 rounded-full bg-stock sm:hidden" />
+          <span aria-hidden className="absolute right-0 bottom-0 size-6 translate-x-1/2 translate-y-1/2 rounded-full bg-stock sm:hidden" />
           <p className="font-stamp text-sm tracking-[0.18em] sm:text-base">ADMIT ONE</p>
           <p className="font-display text-4xl leading-none font-extrabold text-brand sm:text-6xl">
             Sabha

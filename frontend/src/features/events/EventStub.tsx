@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { BookingPanel } from '../bookings/BookingPanel'
-import { formatEventTime, formatMoney } from '../../lib/format'
+import { formatEventTime, formatMoney, stampLine } from '../../lib/format'
 import { stockFor } from '../../lib/ticket-stock'
 import type { EventData } from '../../services/events'
 
@@ -30,9 +30,20 @@ export function EventStub({ event }: { event: EventData }) {
       aria-labelledby={titleId}
       className={`relative grid grid-cols-[1fr_auto] rounded-md ${stockFor(event.category)}`}
     >
+      {/* Notches punched where the perforation meets the edges, as on a real ticket. */}
+      <span
+        aria-hidden
+        className="absolute top-0 right-28 size-5 translate-x-1/2 -translate-y-1/2 rounded-full bg-stock sm:right-40"
+      />
+      {!open && (
+        <span
+          aria-hidden
+          className="absolute right-28 bottom-0 size-5 translate-x-1/2 translate-y-1/2 rounded-full bg-stock sm:right-40"
+        />
+      )}
       <div className="min-w-0 px-5 py-5 sm:px-6">
         <p className="font-stamp text-xs tracking-[0.12em] uppercase">
-          {event.category} · {formatEventTime(event.start_at, event.timezone)}
+          {stampLine(event.category, formatEventTime(event.start_at, event.timezone))}
         </p>
         <h2 id={titleId} className="mt-2 font-display text-2xl leading-tight font-extrabold text-balance">
           <Link to={`/events/${event.id}`} className="hover:underline">
@@ -46,12 +57,14 @@ export function EventStub({ event }: { event: EventData }) {
         </p>
       </div>
 
-      <div className="flex w-36 flex-col items-center justify-between gap-3 border-l-2 border-dashed border-ink/55 px-3 py-5 text-center sm:w-40">
+      <div className="flex w-28 flex-col items-center justify-between gap-3 border-l-2 border-dashed border-ink/55 px-2.5 py-5 text-center sm:w-40 sm:px-3">
         <div>
-          <p className="font-stamp text-4xl leading-none font-bold tabular-nums">
-            {soldOut ? 'Nil' : event.available_seats}
+          <p className="font-stamp text-3xl leading-none font-bold tabular-nums sm:text-4xl">
+            {soldOut ? 'Nil' : event.available_seats.toLocaleString('en-IN')}
           </p>
-          <p className={`mt-1 text-sm ${low || soldOut ? 'font-semibold text-brand-dark' : 'text-ink-soft'}`}>
+          <p
+            className={`mt-1.5 font-stamp text-xs tracking-[0.12em] uppercase ${low || soldOut ? 'font-bold text-brand-dark' : ''}`}
+          >
             {soldOut ? 'Housefull' : low ? `Only ${event.available_seats} left` : 'seats left'}
           </p>
         </div>
@@ -64,9 +77,10 @@ export function EventStub({ event }: { event: EventData }) {
             aria-expanded={soldOut || isAdmin ? undefined : open}
             aria-controls={open ? panelId : undefined}
             onClick={() => (open ? close() : setOpen(true))}
-            className="w-full rounded-[4px] bg-ink px-3 py-2 font-semibold text-stock transition-colors duration-150 hover:bg-brand aria-expanded:bg-brand disabled:cursor-not-allowed disabled:bg-transparent disabled:text-ink-soft disabled:outline-2 disabled:outline-dashed disabled:outline-ink/40"
+            className="w-full rounded-[4px] bg-ink px-3 py-2 font-semibold text-stock transition-colors duration-150 hover:bg-brand aria-expanded:bg-transparent aria-expanded:text-ink aria-expanded:outline-2 aria-expanded:outline-ink aria-expanded:hover:bg-ink aria-expanded:hover:text-stock disabled:cursor-not-allowed disabled:bg-transparent disabled:text-ink-soft disabled:outline-2 disabled:outline-dashed disabled:outline-ink/40"
           >
-            {soldOut ? 'Sold out' : 'Book'}
+            {/* While the choice is open, a second "Book" would invite booking twice. */}
+            {soldOut ? 'Sold out' : open ? 'Close' : 'Book'}
           </button>
           {isAdmin && (
             <p id={noteId} className="mt-1.5 text-xs text-ink-soft">

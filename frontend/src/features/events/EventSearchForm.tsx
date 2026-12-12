@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, useSyncExternalStore, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
@@ -10,11 +10,27 @@ import {
   type SearchValues,
 } from '../../lib/event-query'
 
+// Wide screens keep the dates in the main row; on phones they wait under "More filters".
+const WIDE = '(min-width: 48rem)'
+function subscribeToWidth(onChange: () => void) {
+  if (!window.matchMedia) return () => {}
+  const query = window.matchMedia(WIDE)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+const isWide = () => window.matchMedia?.(WIDE).matches ?? false
+
 export function EventSearchForm({ initial }: { initial: SearchValues }) {
   const navigate = useNavigate()
+  const wide = useSyncExternalStore(subscribeToWidth, isWide)
   const [values, setValues] = useState(initial)
   const [errors, setErrors] = useState<SearchErrors>({})
-  const moreOpen = Boolean(initial.category || initial.min_price || initial.max_price)
+  // The extra filters start open when the search already uses them.
+  const [moreOpen, setMoreOpen] = useState(
+    Boolean(
+      (!wide && (initial.from || initial.to)) || initial.category || initial.min_price || initial.max_price,
+    ),
+  )
 
   const field = (name: SearchField) => ({
     value: values[name],
@@ -25,9 +41,20 @@ export function EventSearchForm({ initial }: { initial: SearchValues }) {
     event.preventDefault()
     const found = checkSearch(values)
     setErrors(found)
-    if (found.to || found.max_price) return
+    if (found.to || found.max_price) {
+      // Open the extra filters only when the problem is hidden inside them.
+      if ((found.to && !wide) || found.max_price) setMoreOpen(true)
+      return
+    }
     navigate(urlForSearch(values))
   }
+
+  const dates = (
+    <>
+      <TextField label="From" type="date" {...field('from')} />
+      <TextField label="To" type="date" error={errors.to} {...field('to')} />
+    </>
+  )
 
   return (
     <form
@@ -36,21 +63,33 @@ export function EventSearchForm({ initial }: { initial: SearchValues }) {
       onSubmit={submit}
       className="rounded-md border-2 border-ink bg-paper p-4 sm:p-5"
     >
+      {/* Name and place lead, so on a phone the first tickets still show above the fold. */}
       <div className="grid gap-4 md:grid-cols-[2fr_1.5fr_1fr_1fr_auto] md:items-start">
         <TextField label="Search" placeholder="Concerts, talks, shows…" {...field('name')} />
         <TextField label="Location" placeholder="Venue or city" {...field('venue')} />
-        <TextField label="From" type="date" {...field('from')} />
-        <TextField label="To" type="date" error={errors.to} {...field('to')} />
+        {wide && dates}
         <Button type="submit" className="md:mt-[1.85rem]">
           Search
         </Button>
       </div>
-      <details open={moreOpen} className="group mt-3">
-        <summary className="w-fit cursor-pointer font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">
-          More filters
+      <details
+        open={moreOpen}
+        onToggle={(e) => setMoreOpen(e.currentTarget.open)}
+        className="group mt-3"
+      >
+        <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
+          <svg
+            aria-hidden
+            viewBox="0 0 16 16"
+            className="size-3.5 transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none"
+          >
+            <path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
+          <span className="underline underline-offset-4">More filters</span>
         </summary>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <TextField label="Category" placeholder="concert, talk…" {...field('category')} />
+        <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
+          {!wide && dates}
+          <TextField label="Category" placeholder="concert, talk…" className="col-span-2 md:col-span-1" {...field('category')} />
           <TextField label="Lowest price (₹)" type="number" min={0} step="0.01" inputMode="decimal" {...field('min_price')} />
           <TextField
             label="Highest price (₹)"
