@@ -1,6 +1,8 @@
 import { Link, useSearchParams } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
+import { Button } from '../../components/ui/Button'
 import { Pagination } from '../../components/ui/Pagination'
+import { usePageTitle } from '../../lib/page'
 import { useMyBookings } from '../../services/bookings'
 import { BookingStub } from './BookingStub'
 
@@ -8,6 +10,7 @@ export function MyBookingsPage() {
   const [params] = useSearchParams()
   const page = Math.max(1, Number(params.get('page')) || 1)
   const bookings = useMyBookings(page)
+  usePageTitle('My bookings')
   const hrefFor = (target: number) => (target === 1 ? '/bookings' : `/bookings?page=${target}`)
 
   return (
@@ -30,13 +33,9 @@ export function MyBookingsPage() {
         ) : bookings.isError ? (
           <div className="max-w-xl space-y-4">
             <Alert>{bookings.error.message}</Alert>
-            <button
-              type="button"
-              onClick={() => bookings.refetch()}
-              className="rounded-[4px] border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-stock"
-            >
+            <Button type="button" variant="quiet" onClick={() => bookings.refetch()}>
               Try again
-            </button>
+            </Button>
           </div>
         ) : bookings.data.items.length === 0 ? (
           <div className="rounded-md border-2 border-dashed border-ink/40 px-6 py-12 text-center">

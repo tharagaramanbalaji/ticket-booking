@@ -5,6 +5,7 @@ import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { ApiError } from '../../services/api-client'
+import { useFocusFirstInvalid, usePageTitle } from '../../lib/page'
 import { useAuth } from './auth-context'
 import { checkEmail, checkName, checkNewPassword, fieldErrors } from './validation'
 
@@ -22,6 +23,8 @@ export function RegisterPage() {
   const [errors, setErrors] = useState<Errors>({})
   const [failure, setFailure] = useState<string>()
   const [busy, setBusy] = useState(false)
+  const form = useFocusFirstInvalid(errors)
+  usePageTitle('Create an account')
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -41,7 +44,7 @@ export function RegisterPage() {
     } catch (error) {
       setBusy(false)
       if (!(error instanceof ApiError)) {
-        setFailure('Something went wrong. Please try again.')
+        setFailure('Unable to create the account. Check your connection and try again.')
       } else if (error.code === 'EMAIL_ALREADY_REGISTERED') {
         setErrors({ email: error.message })
       } else if (error.code === 'VALIDATION_ERROR') {
@@ -54,7 +57,7 @@ export function RegisterPage() {
 
   return (
     <AdmissionTicket title="Create your Sabha account">
-      <form noValidate onSubmit={submit} className="space-y-5">
+      <form ref={form} noValidate onSubmit={submit} className="space-y-5">
         {failure && <Alert>{failure}</Alert>}
         <TextField
           label="Name"

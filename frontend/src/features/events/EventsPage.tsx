@@ -1,6 +1,8 @@
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { usePageTitle } from '../../lib/page'
 import { useAuth } from '../auth/auth-context'
 import { Alert } from '../../components/ui/Alert'
+import { Button } from '../../components/ui/Button'
 import { Pagination } from '../../components/ui/Pagination'
 import { apiQueryFromUrl, hasSearch, valuesFromUrl } from '../../lib/event-query'
 import { useEventSearch } from '../../services/events'
@@ -11,6 +13,7 @@ export function EventsPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { user } = useAuth()
+  usePageTitle("What's on")
   const events = useEventSearch(apiQueryFromUrl(params))
   const searching = hasSearch(params)
   const initial = valuesFromUrl(params)
@@ -60,13 +63,9 @@ export function EventsPage() {
         ) : events.isError ? (
           <div className="max-w-xl space-y-4">
             <Alert>{events.error.message}</Alert>
-            <button
-              type="button"
-              onClick={() => events.refetch()}
-              className="rounded-[4px] border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-stock"
-            >
+            <Button type="button" variant="quiet" onClick={() => events.refetch()}>
               Try again
-            </button>
+            </Button>
           </div>
         ) : events.data.items.length === 0 ? (
           <div className="rounded-md border-2 border-dashed border-ink/40 px-6 py-12 text-center">

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
+import { useFocusFirstInvalid } from '../../lib/page'
 import { useAddSeats, useArchiveEvent } from '../../services/admin-events'
 import { hasStarted, type EventData } from '../../services/events'
 
@@ -35,6 +36,7 @@ export function AdminPanel({ event }: { event: EventData }) {
 function AddSeats({ event }: { event: EventData }) {
   const [seats, setSeats] = useState('')
   const [error, setError] = useState<string>()
+  const form = useFocusFirstInvalid(error)
   const [added, setAdded] = useState<number | null>(null)
   const add = useAddSeats(event.id)
 
@@ -56,7 +58,7 @@ function AddSeats({ event }: { event: EventData }) {
   }
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-3 border-t-2 border-dashed border-ink/55 pt-5">
+    <form ref={form} noValidate onSubmit={submit} className="space-y-3 border-t-2 border-dashed border-ink/55 pt-5">
       <TextField
         label="Seats to add"
         inputMode="numeric"
@@ -93,9 +95,9 @@ function Archive({ event }: { event: EventData }) {
     )
   }
   return (
-    <div role="group" aria-labelledby={headingId} className="space-y-3 rounded-[4px] border-2 border-brand bg-stock px-4 py-4">
+    <div role="group" aria-labelledby={headingId} className="reveal space-y-3 rounded-[4px] border-2 border-brand bg-stock px-4 py-4">
       <p id={headingId} className="font-semibold">
-        Archive this event?
+        Archive {event.name}?
       </p>
       <p className="text-sm">Customers will no longer see it or be able to book it. Existing bookings stay.</p>
       {archive.isError && <Alert>{archive.error.message}</Alert>}
@@ -105,10 +107,10 @@ function Archive({ event }: { event: EventData }) {
           disabled={archive.isPending}
           onClick={() => archive.mutate(undefined, { onSuccess: () => navigate('/') })}
         >
-          {archive.isPending ? 'Archiving…' : 'Yes, archive'}
+          {archive.isPending ? 'Archiving…' : 'Archive event'}
         </Button>
         <Button type="button" variant="quiet" autoFocus onClick={() => setConfirming(false)}>
-          Keep it
+          Keep event
         </Button>
       </div>
     </div>

@@ -11,6 +11,8 @@ export function BookingStub({ booking }: { booking: Booking }) {
   const started = isPast(booking.event.start_at)
   const [confirming, setConfirming] = useState(false)
   const cancelButton = useRef<HTMLButtonElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const [announcement, setAnnouncement] = useState('')
   const cancel = useCancelBooking(booking.id, booking.event.id)
 
   function keep() {
@@ -18,6 +20,17 @@ export function BookingStub({ booking }: { booking: Booking }) {
     cancel.reset()
     // Back to where the visitor was, rather than the top of the page.
     requestAnimationFrame(() => cancelButton.current?.focus())
+  }
+
+  function confirmCancel() {
+    cancel.mutate(undefined, {
+      onSuccess: () => {
+        setConfirming(false)
+        setAnnouncement('Booking cancelled.')
+        // The buttons that had focus are gone, so focus moves to the booking it changed.
+        requestAnimationFrame(() => heading.current?.focus())
+      },
+    })
   }
 
   return (
@@ -29,7 +42,12 @@ export function BookingStub({ booking }: { booking: Booking }) {
         <p className="font-stamp text-xs tracking-[0.12em] uppercase">
           {stampLine(formatEventTime(booking.event.start_at, booking.event.timezone))}
         </p>
-        <h2 id={titleId} className="mt-2 font-display text-2xl leading-tight font-extrabold text-balance">
+        <h2
+          ref={heading}
+          id={titleId}
+          tabIndex={-1}
+          className="mt-2 font-display text-2xl leading-tight font-extrabold text-balance"
+        >
           {booking.event.name}
         </h2>
         <p className="mt-1 text-ink-soft">{booking.event.venue}</p>
@@ -39,6 +57,9 @@ export function BookingStub({ booking }: { booking: Booking }) {
         {booking.event.archived_at && (
           <p className="mt-2 text-sm font-semibold text-brand-dark">The organiser has removed this event.</p>
         )}
+        <p role="status" className="mt-2 text-sm font-semibold empty:hidden">
+          {announcement}
+        </p>
         {!cancelled && started && (
           <p className="mt-2 text-sm text-ink-soft">
             This event has started, so the booking can no longer be cancelled.
@@ -49,7 +70,7 @@ export function BookingStub({ booking }: { booking: Booking }) {
             ref={cancelButton}
             type="button"
             onClick={() => setConfirming(true)}
-            className="mt-4 rounded-[4px] px-1 font-semibold text-ink-soft underline underline-offset-4 hover:text-brand-dark"
+            className="mt-4 -ml-1 rounded-[4px] px-1 text-start font-semibold whitespace-nowrap text-ink-soft underline underline-offset-4 hover:text-brand-dark"
           >
             Cancel booking
           </button>
@@ -65,7 +86,7 @@ export function BookingStub({ booking }: { booking: Booking }) {
           {cancelled ? 'Cancelled' : 'Confirmed'}
         </span>
         <div>
-          <p className="font-stamp text-[0.65rem] tracking-[0.12em] text-ink-soft">REFERENCE</p>
+          <p className="font-stamp text-xs tracking-[0.12em] text-ink-soft">REFERENCE</p>
           <p className={`font-stamp text-lg font-bold tracking-[0.1em] ${cancelled ? 'line-through' : ''}`}>
             {bookingReference(booking)}
           </p>
@@ -73,14 +94,18 @@ export function BookingStub({ booking }: { booking: Booking }) {
       </div>
 
       {confirming && !cancelled && (
-        <div className="col-span-2 space-y-4 border-t-2 border-dashed border-ink/55 px-5 py-5 sm:px-6">
+        <div className="reveal col-span-2 space-y-4 border-t-2 border-dashed border-ink/55 px-5 py-5 sm:px-6">
           <p className="font-semibold">
             Cancel {booking.tickets === 1 ? 'this ticket' : `these ${booking.tickets} tickets`}? This cannot be undone.
           </p>
           {cancel.isError && <Alert>{cancel.error.message}</Alert>}
           <div className="flex flex-wrap gap-3">
-            <Button type="button" onClick={() => cancel.mutate()} disabled={cancel.isPending}>
-              {cancel.isPending ? 'Cancelling…' : 'Yes, cancel'}
+            <Button type="button" onClick={confirmCancel} disabled={cancel.isPending}>
+              {cancel.isPending
+                ? 'Cancelling…'
+                : booking.tickets === 1
+                  ? 'Cancel ticket'
+                  : `Cancel ${booking.tickets} tickets`}
             </Button>
             <Button type="button" variant="quiet" autoFocus onClick={keep}>
               Keep booking

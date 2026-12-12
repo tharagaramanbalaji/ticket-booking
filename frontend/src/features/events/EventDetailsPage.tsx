@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
+import { Button } from '../../components/ui/Button'
 import { AdminPanel } from '../admin/AdminPanel'
 import { useAuth } from '../auth/auth-context'
 import { BookingPanel } from '../bookings/BookingPanel'
 import { formatEventTime, formatMoney, stampLine } from '../../lib/format'
+import { usePageTitle } from '../../lib/page'
 import { stockFor } from '../../lib/ticket-stock'
 import { ApiError } from '../../services/api-client'
 import { hasStarted, useEvent } from '../../services/events'
@@ -19,6 +21,7 @@ export function EventDetailsPage() {
   const { eventId = '' } = useParams()
   const { user } = useAuth()
   const event = useEvent(eventId)
+  usePageTitle(event.data?.name ?? (event.isError ? 'Event not found' : undefined))
 
   if (event.isPending) {
     return (
@@ -48,13 +51,9 @@ export function EventDetailsPage() {
     return (
       <div className="max-w-xl space-y-4">
         <Alert>{event.error.message}</Alert>
-        <button
-          type="button"
-          onClick={() => event.refetch()}
-          className="rounded-[4px] border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-stock"
-        >
+        <Button type="button" variant="quiet" onClick={() => event.refetch()}>
           Try again
-        </button>
+        </Button>
       </div>
     )
   }

@@ -12,6 +12,7 @@ import {
   type EventField,
   type EventValues,
 } from '../../lib/event-form'
+import { useFocusFirstInvalid } from '../../lib/page'
 
 interface EventFormProps {
   initial: EventValues
@@ -28,6 +29,7 @@ export function EventForm({ initial, submitLabel, busyLabel, scheduleLocked = fa
   const [errors, setErrors] = useState<EventErrors>({})
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const form = useFocusFirstInvalid(errors)
 
   const field = (name: EventField) => ({
     value: values[name],
@@ -47,7 +49,7 @@ export function EventForm({ initial, submitLabel, busyLabel, scheduleLocked = fa
     } catch (error) {
       const onFields = fieldErrorsFromServer(error)
       if (onFields) setErrors(onFields)
-      else setProblem(error instanceof Error ? error.message : 'Something went wrong. Please try again.')
+      else setProblem(error instanceof Error ? error.message : 'The event was not saved. Check your connection and try again.')
     } finally {
       setBusy(false)
     }
@@ -56,7 +58,7 @@ export function EventForm({ initial, submitLabel, busyLabel, scheduleLocked = fa
   const timezones = TIMEZONES.includes(values.timezone) ? TIMEZONES : [values.timezone, ...TIMEZONES]
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-8">
+    <form ref={form} noValidate onSubmit={submit} className="space-y-8">
       {problem && <Alert>{problem}</Alert>}
 
       <fieldset className="grid gap-5 sm:grid-cols-[12rem_1fr]">

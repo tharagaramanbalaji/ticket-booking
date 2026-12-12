@@ -1,11 +1,13 @@
 import { Link, useNavigate } from 'react-router'
 import { emptyEvent, requestFromValues } from '../../lib/event-form'
+import { usePageTitle } from '../../lib/page'
 import { useCreateEvent } from '../../services/admin-events'
 import { EventForm } from './EventForm'
 
 export function CreateEventPage() {
   const navigate = useNavigate()
   const create = useCreateEvent()
+  usePageTitle('New event')
   return (
     <section className="max-w-3xl">
       <Link to="/" className="font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">

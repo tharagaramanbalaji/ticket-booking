@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { requestFromValues, valuesFromEvent } from '../../lib/event-form'
+import { usePageTitle } from '../../lib/page'
 import { useUpdateEvent } from '../../services/admin-events'
 import { hasStarted, useEvent } from '../../services/events'
 import { EventForm } from './EventForm'
@@ -10,6 +11,7 @@ export function EditEventPage() {
   const navigate = useNavigate()
   const event = useEvent(eventId)
   const update = useUpdateEvent(eventId)
+  usePageTitle(event.data ? `Edit ${event.data.name}` : 'Edit event')
 
   return (
     <section className="max-w-3xl">

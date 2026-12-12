@@ -9,6 +9,7 @@ import {
   type SearchField,
   type SearchValues,
 } from '../../lib/event-query'
+import { useFocusFirstInvalid } from '../../lib/page'
 
 // Laptop-wide screens keep the dates in the main row; narrower screens keep them under
 // "More filters", so the five fields never squeeze their placeholders.
@@ -26,6 +27,7 @@ export function EventSearchForm({ initial }: { initial: SearchValues }) {
   const wide = useSyncExternalStore(subscribeToWidth, isWide)
   const [values, setValues] = useState(initial)
   const [errors, setErrors] = useState<SearchErrors>({})
+  const form = useFocusFirstInvalid(errors)
   // The extra filters start open when the search already uses them.
   const [moreOpen, setMoreOpen] = useState(
     Boolean(
@@ -59,6 +61,7 @@ export function EventSearchForm({ initial }: { initial: SearchValues }) {
 
   return (
     <form
+      ref={form}
       role="search"
       noValidate
       onSubmit={submit}

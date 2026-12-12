@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { AdmissionTicket } from '../../components/layout/AdmissionTicket'
 import { ApiError } from '../../services/api-client'
+import { useFocusFirstInvalid, usePageTitle } from '../../lib/page'
 import { useAuth } from './auth-context'
 import { checkEmail } from './validation'
 
@@ -20,6 +21,8 @@ export function LoginPage() {
   const [errors, setErrors] = useState<Errors>({})
   const [failure, setFailure] = useState<string>()
   const [busy, setBusy] = useState(false)
+  const form = useFocusFirstInvalid(errors)
+  usePageTitle('Log in')
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -37,14 +40,14 @@ export function LoginPage() {
       await login(email.trim(), password)
     } catch (error) {
       setPassword('')
-      setFailure(error instanceof ApiError ? error.message : 'Something went wrong. Please try again.')
+      setFailure(error instanceof ApiError ? error.message : 'Unable to log in. Check your connection and try again.')
       setBusy(false)
     }
   }
 
   return (
     <AdmissionTicket title="Log in to Sabha">
-      <form noValidate onSubmit={submit} className="space-y-5">
+      <form ref={form} noValidate onSubmit={submit} className="space-y-5">
         {notice && !failure && (
           <p role="status" className="rounded-[4px] border-2 border-ink bg-yellow px-4 py-3 font-semibold">
             {notice}
