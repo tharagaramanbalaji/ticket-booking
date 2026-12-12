@@ -1,0 +1,92 @@
+import { Link, useParams } from 'react-router'
+import { Alert } from '../../components/ui/Alert'
+import { formatEventTime, formatMoney } from '../../lib/format'
+import { stockFor } from '../../lib/ticket-stock'
+import { ApiError } from '../../services/api-client'
+import { hasStarted, useEvent } from '../../services/events'
+
+export function EventDetailsPage() {
+  const { eventId = '' } = useParams()
+  const event = useEvent(eventId)
+
+  if (event.isPending) {
+    return (
+      <>
+        <p role="status" className="sr-only">
+          Loading event…
+        </p>
+        <div aria-hidden className="h-80 animate-pulse rounded-md bg-rule/50 motion-reduce:animate-none" />
+      </>
+    )
+  }
+
+  if (event.isError) {
+    if (event.error instanceof ApiError && event.error.status === 404) {
+      return (
+        <section className="py-10">
+          <h1 className="font-display text-4xl font-extrabold">Event not found</h1>
+          <p className="mt-2 max-w-prose text-ink-soft">
+            This event does not exist or is no longer listed.
+          </p>
+          <Link to="/" className="mt-6 inline-block font-semibold underline">
+            See all events
+          </Link>
+        </section>
+      )
+    }
+    return (
+      <div className="max-w-xl space-y-4">
+        <Alert>{event.error.message}</Alert>
+        <button
+          type="button"
+          onClick={() => event.refetch()}
+          className="rounded-[4px] border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-stock"
+        >
+          Try again
+        </button>
+      </div>
+    )
+  }
+
+  const data = event.data
+  const started = hasStarted(data)
+
+  return (
+    <section>
+      <Link to="/" className="font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">
+        All events
+      </Link>
+      <article
+        aria-labelledby="event-title"
+        className={`relative mt-5 grid rounded-md md:grid-cols-[1fr_20rem] ${stockFor(data.category)}`}
+      >
+        <div className="px-6 py-7 sm:px-9 sm:py-9">
+          <p className="font-stamp text-sm tracking-[0.12em] uppercase">
+            {data.category} · {formatEventTime(data.start_at, data.timezone)}
+          </p>
+          <h1 id="event-title" className="mt-3 font-display text-4xl leading-tight font-extrabold text-balance sm:text-5xl">
+            {data.name}
+          </h1>
+          <p className="mt-2 text-lg">{data.venue}</p>
+          {data.description && <p className="mt-6 max-w-prose leading-relaxed">{data.description}</p>}
+          <p className="mt-6 text-2xl font-semibold tabular-nums">
+            {formatMoney(data.ticket_price)}
+            {data.ticket_price !== '0.00' && <span className="text-base font-normal text-ink-soft"> per ticket</span>}
+          </p>
+        </div>
+
+        <aside className="border-t-2 border-dashed border-ink/55 px-6 py-7 md:border-t-0 md:border-l-2 sm:px-8">
+          <p className="font-stamp text-sm tracking-[0.12em]">SEATS</p>
+          <p className="mt-1 text-lg font-semibold tabular-nums">
+            {data.available_seats} of {data.total_seats} seats left
+          </p>
+          {started && (
+            <p className="mt-5 rounded-[4px] border-2 border-ink bg-stock/70 px-4 py-3 font-semibold">
+              This event has started, so booking is closed.
+            </p>
+          )}
+        </aside>
+      </article>
+    </section>
+  )
+}

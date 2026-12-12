@@ -35,3 +35,14 @@ export function useEventSearch(query: string) {
     placeholderData: keepPreviousData,
   })
 }
+
+export function useEvent(id: string) {
+  return useQuery({
+    queryKey: ['event', id],
+    queryFn: () => apiRequest<EventData>(`/api/events/${encodeURIComponent(id)}`),
+  })
+}
+
+export function hasStarted(event: EventData): boolean {
+  return new Date(event.start_at).getTime() <= Date.now()
+}

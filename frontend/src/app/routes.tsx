@@ -3,6 +3,7 @@ import { AppShell } from '../components/layout/AppShell'
 import { LoggedOutOnly, RequireLogin } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
+import { EventDetailsPage } from '../features/events/EventDetailsPage'
 import { EventsPage } from '../features/events/EventsPage'
 import { NotFoundPage } from '../features/NotFoundPage'
 
@@ -31,6 +32,7 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <EventsPage /> },
+      { path: 'events/:eventId', element: <EventDetailsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
