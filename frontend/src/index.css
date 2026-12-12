@@ -54,8 +54,3 @@
   }
 }
 
-@utility perforation {
-  /* The dashed tear line used wherever a ticket would be torn. */
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--color-ink) 55%, transparent);
-}

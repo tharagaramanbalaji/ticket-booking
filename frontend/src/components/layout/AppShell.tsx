@@ -9,7 +9,7 @@ export function AppShell() {
   const { user, logout } = useAuth()
   return (
     <div className="min-h-dvh">
-      <header className="perforation border-b-2">
+      <header className="border-dashed border-ink/55 border-b-2">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-4 sm:px-8">
           <Link to="/" className="font-display text-3xl font-extrabold text-brand no-underline">
             Sabha
