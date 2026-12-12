@@ -16,5 +16,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
+    // Date filters depend on the local timezone, so tests pin one.
+    env: { TZ: 'Asia/Kolkata' },
   },
 })
