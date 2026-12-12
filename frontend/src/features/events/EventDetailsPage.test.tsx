@@ -26,6 +26,8 @@ test('the event page shows everything about the event', async () => {
   expect(screen.getByText('per ticket').parentElement).toHaveTextContent('₹499 per ticket')
   expect(screen.getByTestId('seats-left')).toHaveTextContent('142 of 300 seats left')
   expect(screen.getByRole('link', { name: 'All events' })).toHaveAttribute('href', '/')
+  expect(screen.getByRole('link', { name: 'Book tickets' })).toHaveAttribute('href', `/events/${event.id}/book`)
+  expect(document.querySelector('img')).toHaveAttribute('src', '/events/concert.svg')
 })
 
 test('an event that has started explains that booking is closed', async () => {

@@ -41,11 +41,11 @@ test('admins manage an event from its page; customers book instead', async () =>
   expect(await screen.findByRole('link', { name: 'Edit event' })).toHaveAttribute('href', `/admin/events/${event.id}/edit`)
   expect(screen.getByRole('button', { name: 'Add seats' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Archive event' })).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Confirm booking' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Book tickets' })).not.toBeInTheDocument()
 
   signIn()
   renderApp(`/events/${event.id}`)
-  await screen.findByRole('button', { name: 'Confirm booking' })
+  await screen.findByRole('link', { name: 'Book tickets' })
   expect(screen.getAllByRole('link', { name: 'Edit event' })).toHaveLength(1)
 })
 

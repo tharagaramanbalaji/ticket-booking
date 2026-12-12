@@ -1,12 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import {
   apiError,
   customer,
   makeEvent,
-  mockEventSearch,
-  page,
   signIn,
   type EventData,
 } from '../../test/fixtures'
@@ -56,9 +54,10 @@ function mockEventAndBooking(
   return sent
 }
 
+/** Open the booking page, where the tickets are chosen and confirmed. */
 async function openEvent(event: EventData) {
-  const rendered = renderApp(`/events/${event.id}`)
-  await screen.findByRole('heading', { level: 1, name: event.name })
+  const rendered = renderApp(`/events/${event.id}/book`)
+  await screen.findByRole('heading', { level: 1, name: 'Book tickets' })
   return rendered
 }
 
@@ -115,8 +114,10 @@ test('booking confirms the tickets and updates the seats left', async () => {
   await user.click(screen.getByRole('button', { name: 'Confirm booking' }))
 
   const confirmation = await screen.findByRole('status')
-  expect(confirmation).toHaveTextContent('Booked: 2 tickets for ₹998.')
+  expect(confirmation).toHaveTextContent('Booking confirmed')
+  expect(confirmation).toHaveTextContent('2 tickets for ₹998')
   expect(confirmation).toHaveTextContent('AB12CD34')
+  expect(screen.getByRole('link', { name: 'View my bookings' })).toHaveAttribute('href', '/bookings')
   expect(sent).toEqual([{ tickets: 2 }])
   await waitFor(() => expect(screen.getByTestId('seats-left')).toHaveTextContent('140 of 300 seats left'))
 })
@@ -177,37 +178,27 @@ test('admins are told they cannot book', async () => {
   expect(screen.queryByRole('button', { name: 'Confirm booking' })).not.toBeInTheDocument()
 })
 
-test('the Book button on the events list opens the choice right on the ticket', async () => {
-  signIn()
-  const event = makeEvent({ ticket_price: '250.00', available_seats: 10 })
-  mockEventSearch(() => HttpResponse.json(page([event])))
-  const sent = mockEventAndBooking(event)
-  const { user, router } = renderApp('/')
-
-  const stub = await screen.findByRole('article', { name: event.name })
-  await user.click(within(stub).getByRole('button', { name: 'Book' }))
-  await user.click(within(stub).getByRole('button', { name: 'More tickets' }))
-
-  expect(within(stub).getByTestId('booking-total')).toHaveTextContent('₹500')
-  await user.click(within(stub).getByRole('button', { name: 'Confirm booking' }))
-
-  expect(await within(stub).findByRole('status')).toHaveTextContent('Booked: 2 tickets for ₹500.')
-  expect(sent).toEqual([{ tickets: 2 }])
-  expect(router.state.location.pathname).toBe('/')
-})
-
-test('the choice on a ticket can be closed without booking', async () => {
+test('the event page leads to its booking page', async () => {
   signIn()
   const event = makeEvent()
-  mockEventSearch(() => HttpResponse.json(page([event])))
-  const sent = mockEventAndBooking(event)
-  const { user } = renderApp('/')
+  mockEventAndBooking(event)
+  const { user, router } = renderApp(`/events/${event.id}`)
 
-  const stub = await screen.findByRole('article', { name: event.name })
-  await user.click(within(stub).getByRole('button', { name: 'Book' }))
-  await user.click(within(stub).getByRole('button', { name: 'Not now' }))
+  await user.click(await screen.findByRole('link', { name: 'Book tickets' }))
 
-  expect(within(stub).queryByLabelText('Tickets')).not.toBeInTheDocument()
-  expect(within(stub).getByRole('button', { name: 'Book' })).toHaveFocus()
-  expect(sent).toEqual([])
+  expect(router.state.location.pathname).toBe(`/events/${event.id}/book`)
+  expect(await screen.findByRole('heading', { level: 1, name: 'Book tickets' })).toBeInTheDocument()
+})
+
+test('the booking page shows what is being booked', async () => {
+  signIn()
+  const event = makeEvent()
+  mockEventAndBooking(event)
+  await openEvent(event)
+
+  const summary = screen.getByRole('region', { name: 'Order summary' })
+  expect(summary).toHaveTextContent('Margazhi Evening Concert')
+  expect(summary).toHaveTextContent('Tue 20 Jan 2099 · 7:00 pm IST')
+  expect(summary).toHaveTextContent('Mylapore Arts Hall, Chennai')
+  expect(screen.getByRole('link', { name: 'Back to the event' })).toHaveAttribute('href', `/events/${event.id}`)
 })

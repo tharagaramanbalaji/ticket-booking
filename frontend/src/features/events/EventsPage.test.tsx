@@ -16,7 +16,7 @@ function stubFor(name: string) {
   return screen.getByRole('article', { name })
 }
 
-test('upcoming events are shown as tickets with the facts needed to choose', async () => {
+test('upcoming events are listed with a picture and the facts needed to choose', async () => {
   signIn()
   mockEventSearch(() =>
     HttpResponse.json(
@@ -38,13 +38,19 @@ test('upcoming events are shown as tickets with the facts needed to choose', asy
   expect(within(concert).getByText('Mylapore Arts Hall, Chennai')).toBeInTheDocument()
   expect(within(concert).getByText(/Tue 20 Jan 2099 · 7:00 pm IST/)).toBeInTheDocument()
   expect(within(concert).getByText('₹499')).toBeInTheDocument()
-  expect(within(concert).getByText('142')).toBeInTheDocument()
-  expect(within(concert).getByText('seats left')).toBeInTheDocument()
-  expect(within(concert).getByRole('button', { name: 'Book' })).toBeEnabled()
+  expect(within(concert).getByText('142 seats left')).toBeInTheDocument()
+  expect(within(concert).getByRole('link', { name: 'Book tickets' })).toHaveAttribute(
+    'href',
+    expect.stringMatching(/^\/events\/.+\/book$/),
+  )
+  // The category's picture is decorative: the name already says what the event is.
+  expect(concert.querySelector('img')).toHaveAttribute('src', '/events/concert.svg')
+  expect(concert.querySelector('img')).toHaveAttribute('alt', '')
 
   const talk = stubFor("Founders' Talk")
   expect(within(talk).getByText('Free')).toBeInTheDocument()
-  expect(within(talk).getByText('Only 3 left')).toBeInTheDocument()
+  expect(within(talk).getByText('Only 3 seats left')).toBeInTheDocument()
+  expect(talk.querySelector('img')).toHaveAttribute('src', '/events/talk.svg')
 })
 
 test('each ticket links to the event page', async () => {
@@ -68,6 +74,27 @@ test('sold-out events cannot be booked', async () => {
   expect(within(stub).getByRole('button', { name: 'Sold out' })).toBeDisabled()
 })
 
+test('Book tickets opens the booking page', async () => {
+  signIn()
+  const event = makeEvent()
+  mockEventSearch(() => HttpResponse.json(page([event])))
+  const { user, router } = renderApp('/')
+
+  const row = await screen.findByRole('article', { name: 'Margazhi Evening Concert' })
+  await user.click(within(row).getByRole('link', { name: 'Book tickets' }))
+
+  expect(router.state.location.pathname).toBe(`/events/${event.id}/book`)
+})
+
+test('events in other categories get a general picture', async () => {
+  signIn()
+  mockEventSearch(() => HttpResponse.json(page([makeEvent({ category: 'Poetry reading' })])))
+  renderApp('/')
+
+  const row = await screen.findByRole('article', { name: 'Margazhi Evening Concert' })
+  expect(row.querySelector('img')).toHaveAttribute('src', '/events/event.svg')
+})
+
 test('admins see events but cannot book them', async () => {
   signIn({ ...customer, role: 'admin', name: 'Event Admin' })
   mockEventSearch()
@@ -75,8 +102,8 @@ test('admins see events but cannot book them', async () => {
 
   const stub = await screen.findByRole('article', { name: 'Margazhi Evening Concert' })
 
-  expect(within(stub).getByRole('button', { name: 'Book' })).toBeDisabled()
-  expect(within(stub).getByRole('button', { name: 'Book' })).toHaveAccessibleDescription(
+  expect(within(stub).getByRole('button', { name: 'Book tickets' })).toBeDisabled()
+  expect(within(stub).getByRole('button', { name: 'Book tickets' })).toHaveAccessibleDescription(
     'Admins cannot book tickets.',
   )
 })
