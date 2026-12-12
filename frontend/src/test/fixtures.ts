@@ -34,3 +34,64 @@ export function mockLogin(respond: () => Response | Promise<Response> = () => Ht
   )
   return sent
 }
+
+export interface EventData {
+  id: string
+  event_code: string
+  name: string
+  description: string | null
+  venue: string
+  category: string
+  start_at: string
+  timezone: string
+  ticket_price: string
+  total_seats: number
+  available_seats: number
+  archived_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+let nextId = 1
+
+/** A future event as the API returns it. */
+export function makeEvent(changes: Partial<EventData> = {}): EventData {
+  const id = `00000000-0000-4000-8000-${String(nextId++).padStart(12, '0')}`
+  return {
+    id,
+    event_code: 'CHN-01',
+    name: 'Margazhi Evening Concert',
+    description: 'Carnatic vocal concert with violin and mridangam.',
+    venue: 'Mylapore Arts Hall, Chennai',
+    category: 'concert',
+    start_at: '2099-01-20T13:30:00Z',
+    timezone: 'Asia/Kolkata',
+    ticket_price: '499.00',
+    total_seats: 300,
+    available_seats: 142,
+    archived_at: null,
+    created_at: '2098-12-01T09:30:00Z',
+    updated_at: '2098-12-01T09:30:00Z',
+    ...changes,
+  }
+}
+
+export function page<T>(items: T[], { page = 1, pageSize = 20, total = items.length } = {}) {
+  return { items, page, page_size: pageSize, total, total_pages: Math.ceil(total / pageSize) }
+}
+
+/** Answer event searches with the given handler and record each query string. */
+export function mockEventSearch(
+  respond: (params: URLSearchParams) => Response | Promise<Response> = () =>
+    HttpResponse.json(page([makeEvent()])),
+) {
+  const queries: URLSearchParams[] = []
+  server.use(
+    http.get('*/api/events/search', ({ request }) => {
+      const params = new URL(request.url).searchParams
+      queries.push(params)
+      return respond(params)
+    }),
+  )
+  return queries
+}
