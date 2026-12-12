@@ -15,21 +15,21 @@ export function EditEventPage() {
 
   return (
     <section className="max-w-3xl">
-      <Link to={`/events/${eventId}`} className="font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">
+      <Link to={`/events/${eventId}`} className="text-sm font-semibold text-ink-soft no-underline hover:text-ink">
         Back to the event
       </Link>
-      <h1 className="mt-5 font-display text-4xl font-extrabold">Edit event</h1>
+      <h1 className="mt-4 text-3xl font-bold sm:text-4xl">Edit event</h1>
       <div className="mt-8">
         {event.isPending ? (
           <p role="status">Loading event…</p>
         ) : event.isError ? (
           <Alert>{event.error.message}</Alert>
         ) : hasStarted(event.data) ? (
-          <p className="rounded-[4px] border-2 border-ink bg-stock/70 px-4 py-3 font-semibold">
+          <p className="rounded-lg bg-paper px-4 py-3 font-semibold ring-1 ring-rule">
             This event has started, so it can no longer be changed.
           </p>
         ) : (
-          <div className="rounded-md border-2 border-ink bg-paper p-5 sm:p-8">
+          <div className="rounded-xl border border-rule bg-paper p-5 sm:p-8">
             <EventForm
               initial={valuesFromEvent(event.data)}
               submitLabel="Save changes"

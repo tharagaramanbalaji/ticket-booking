@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
-import { AdmissionTicket } from '../../components/layout/AdmissionTicket'
+import { AuthLayout } from '../../components/layout/AuthLayout'
 import { ApiError } from '../../services/api-client'
 import { useFocusFirstInvalid, usePageTitle } from '../../lib/page'
 import { useAuth } from './auth-context'
@@ -46,10 +46,10 @@ export function LoginPage() {
   }
 
   return (
-    <AdmissionTicket title="Log in to Sabha">
+    <AuthLayout title="Log in to Sabha">
       <form ref={form} noValidate onSubmit={submit} className="space-y-5">
         {notice && !failure && (
-          <p role="status" className="rounded-[4px] border-2 border-ink bg-yellow px-4 py-3 font-semibold">
+          <p role="status" className="rounded-lg bg-stock px-4 py-3 text-sm font-semibold">
             {notice}
           </p>
         )}
@@ -76,10 +76,10 @@ export function LoginPage() {
       </form>
       <p className="mt-6 text-ink-soft">
         New here?{' '}
-        <Link to="/register" className="font-semibold text-ink underline">
+        <Link to="/register" className="font-semibold text-brand-dark underline">
           Create an account
         </Link>
       </p>
-    </AdmissionTicket>
+    </AuthLayout>
   )
 }

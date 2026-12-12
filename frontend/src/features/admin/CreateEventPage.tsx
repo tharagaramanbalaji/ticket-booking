@@ -10,12 +10,12 @@ export function CreateEventPage() {
   usePageTitle('New event')
   return (
     <section className="max-w-3xl">
-      <Link to="/" className="font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">
+      <Link to="/" className="text-sm font-semibold text-ink-soft no-underline hover:text-ink">
         All events
       </Link>
-      <h1 className="mt-5 font-display text-4xl font-extrabold">New event</h1>
+      <h1 className="mt-4 text-3xl font-bold sm:text-4xl">New event</h1>
       <p className="mt-1 text-ink-soft">It goes on sale as soon as it is created.</p>
-      <div className="mt-8 rounded-md border-2 border-ink bg-paper p-5 sm:p-8">
+      <div className="mt-8 rounded-xl border border-rule bg-paper p-5 sm:p-8">
         <EventForm
           initial={emptyEvent}
           submitLabel="Create event"

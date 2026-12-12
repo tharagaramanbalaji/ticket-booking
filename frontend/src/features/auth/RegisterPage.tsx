@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { AdmissionTicket } from '../../components/layout/AdmissionTicket'
+import { AuthLayout } from '../../components/layout/AuthLayout'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
@@ -56,7 +56,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AdmissionTicket title="Create your Sabha account">
+    <AuthLayout title="Create your Sabha account">
       <form ref={form} noValidate onSubmit={submit} className="space-y-5">
         {failure && <Alert>{failure}</Alert>}
         <TextField
@@ -89,10 +89,10 @@ export function RegisterPage() {
       </form>
       <p className="mt-6 text-ink-soft">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-ink underline">
+        <Link to="/login" className="font-semibold text-brand-dark underline">
           Log in
         </Link>
       </p>
-    </AdmissionTicket>
+    </AuthLayout>
   )
 }

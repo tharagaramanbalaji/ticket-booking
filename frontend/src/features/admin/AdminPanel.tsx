@@ -11,17 +11,17 @@ import { hasStarted, type EventData } from '../../services/events'
 export function AdminPanel({ event }: { event: EventData }) {
   const started = hasStarted(event)
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <p className="text-sm text-ink-soft">Admins manage events but cannot book tickets.</p>
       {started ? (
-        <p className="rounded-[4px] border-2 border-ink bg-stock/70 px-4 py-3 font-semibold">
+        <p className="rounded-lg bg-stock px-4 py-3 text-sm font-semibold">
           This event has started, so it can no longer be changed.
         </p>
       ) : (
         <>
           <Link
             to={`/admin/events/${event.id}/edit`}
-            className="block rounded-[4px] bg-ink px-5 py-2.5 text-center font-semibold text-stock no-underline hover:bg-brand"
+            className="block rounded-lg bg-brand px-5 py-2.5 text-center font-semibold text-white no-underline hover:bg-brand-dark"
           >
             Edit event
           </Link>
@@ -58,7 +58,7 @@ function AddSeats({ event }: { event: EventData }) {
   }
 
   return (
-    <form ref={form} noValidate onSubmit={submit} className="space-y-3 border-t-2 border-dashed border-ink/55 pt-5">
+    <form ref={form} noValidate onSubmit={submit} className="space-y-3 border-t border-rule pt-5">
       <TextField
         label="Seats to add"
         inputMode="numeric"
@@ -88,14 +88,14 @@ function Archive({ event }: { event: EventData }) {
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="font-semibold text-brand-dark underline underline-offset-4 hover:text-brand"
+        className="text-sm font-semibold text-brand-dark underline underline-offset-4 hover:text-brand"
       >
         Archive event
       </button>
     )
   }
   return (
-    <div role="group" aria-labelledby={headingId} className="reveal space-y-3 rounded-[4px] border-2 border-brand bg-stock px-4 py-4">
+    <div role="group" aria-labelledby={headingId} className="reveal space-y-3 rounded-lg border border-brand/40 bg-brand-soft p-4">
       <p id={headingId} className="font-semibold">
         Archive {event.name}?
       </p>

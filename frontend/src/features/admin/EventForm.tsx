@@ -62,7 +62,7 @@ export function EventForm({ initial, submitLabel, busyLabel, scheduleLocked = fa
       {problem && <Alert>{problem}</Alert>}
 
       <fieldset className="grid gap-5 sm:grid-cols-[12rem_1fr]">
-        <legend className="mb-4 font-stamp text-sm tracking-[0.12em]">THE EVENT</legend>
+        <legend className="mb-4 text-lg font-bold">The event</legend>
         <TextField label="Event code" autoCapitalize="characters" {...field('event_code')} />
         <TextField label="Name" {...field('name')} />
         <TextArea label="Description (optional)" className="sm:col-span-2" {...field('description')} />
@@ -70,9 +70,9 @@ export function EventForm({ initial, submitLabel, busyLabel, scheduleLocked = fa
         <TextField label="Venue" placeholder="Hall, city" {...field('venue')} />
       </fieldset>
 
-      <fieldset className="grid gap-5 border-t-2 border-dashed border-ink/55 pt-6 sm:grid-cols-3">
+      <fieldset className="grid gap-5 border-t border-rule pt-6 sm:grid-cols-3">
         <legend className="sr-only">When</legend>
-        <p aria-hidden className="font-stamp text-sm tracking-[0.12em] sm:col-span-3">WHEN</p>
+        <p aria-hidden className="text-lg font-bold sm:col-span-3">When</p>
         <TextField
           label="Date"
           type="date"
@@ -90,9 +90,9 @@ export function EventForm({ initial, submitLabel, busyLabel, scheduleLocked = fa
         />
       </fieldset>
 
-      <fieldset className="grid gap-5 border-t-2 border-dashed border-ink/55 pt-6 sm:grid-cols-3">
+      <fieldset className="grid gap-5 border-t border-rule pt-6 sm:grid-cols-3">
         <legend className="sr-only">Tickets</legend>
-        <p aria-hidden className="font-stamp text-sm tracking-[0.12em] sm:col-span-3">TICKETS</p>
+        <p aria-hidden className="text-lg font-bold sm:col-span-3">Tickets</p>
         <TextField label="Ticket price (₹)" inputMode="decimal" hint="0 makes the event free." {...field('ticket_price')} />
         <TextField label="Total seats" inputMode="numeric" {...field('total_seats')} />
       </fieldset>

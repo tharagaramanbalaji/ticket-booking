@@ -1,34 +1,27 @@
 @import 'tailwindcss';
 
-@import '@fontsource/anek-latin/700.css';
-@import '@fontsource/anek-latin/800.css';
-@import '@fontsource/anek-tamil/700.css';
-@import '@fontsource/anek-tamil/800.css';
-@import '@fontsource/hind-madurai/400.css';
-@import '@fontsource/hind-madurai/500.css';
-@import '@fontsource/hind-madurai/600.css';
-@import '@fontsource/hind-madurai/700.css';
-@import '@fontsource/courier-prime/700.css';
+@import '@fontsource-variable/inter';
 
-/* The world: events printed on cinema ticket stock. */
+/* A clean event marketplace: white surfaces on a light grey page, one typeface,
+   and cinema red kept for the actions and prices that matter. */
 @theme {
-  --color-stock: #fdf6ee;
-  --color-paper: #ffffff;
-  --color-ink: #1d1a1a;
-  --color-ink-soft: #4a4242;
-  --color-rule: #d9cfc4;
+  --color-stock: #f5f5f7; /* the page behind the cards */
+  --color-paper: #ffffff; /* cards, panels and input wells */
+  --color-ink: #17171c;
+  --color-ink-soft: #55555f;
+  --color-rule: #e3e3e8; /* dividers and card edges */
+  --color-field: #8a8a94; /* input borders, 3:1 against white */
   --color-brand: #c2312f;
   --color-brand-dark: #9f2321;
-  --color-rose: #f4c7cf;
-  --color-blue: #c9d8f2;
-  --color-yellow: #f6e2a6;
-  --color-success: #2f6b3f;
+  --color-brand-soft: #fbeceb;
+  --color-success: #1f7a4a;
+  --color-success-soft: #e8f5ee;
 
-  /* Anek Tamil gives Tamil event names the same weight and voice as Latin ones. */
-  --font-display: 'Anek Latin', 'Anek Tamil', 'Hind Madurai', system-ui, sans-serif;
-  --font-sans: 'Hind Madurai', system-ui, sans-serif;
-  /* Rubber-stamp numbers: serials, seat counts, times and booking references. */
-  --font-stamp: 'Courier Prime', ui-monospace, monospace;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Inter Variable', system-ui, sans-serif;
+
+  /* A strong ease-out: movement starts at once and settles softly. */
+  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
@@ -36,16 +29,20 @@
     background: var(--color-stock);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
   }
 
   ::selection {
-    background: var(--color-rose);
+    background: var(--color-brand-soft);
     color: var(--color-ink);
-  }
-
-  input {
-    caret-color: var(--color-brand);
   }
 
   :focus-visible {
@@ -58,7 +55,6 @@
   }
 }
 
-
 @layer components {
   /* Steppers do this job, so the browser's own spinners are hidden. */
   .no-spinner {
@@ -68,5 +64,26 @@
   .no-spinner::-webkit-outer-spin-button {
     appearance: none;
     margin: 0;
+  }
+
+  /* A panel that opens in place (cancelling, archiving) drops in by a few pixels. */
+  .reveal {
+    transition:
+      opacity 200ms var(--ease-snap),
+      translate 200ms var(--ease-snap);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  /* Reduced motion keeps the fade and drops the movement. */
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      translate: none;
+      @starting-style {
+        translate: none;
+      }
+    }
   }
 }

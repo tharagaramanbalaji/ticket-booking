@@ -7,7 +7,7 @@ import { Pagination } from '../../components/ui/Pagination'
 import { apiQueryFromUrl, hasSearch, valuesFromUrl } from '../../lib/event-query'
 import { useEventSearch } from '../../services/events'
 import { EventSearchForm } from './EventSearchForm'
-import { EventStub } from './EventStub'
+import { EventCard } from './EventCard'
 
 export function EventsPage() {
   const [params] = useSearchParams()
@@ -30,13 +30,13 @@ export function EventsPage() {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl font-extrabold">What's on</h1>
-          <p className="mt-1 text-ink-soft">Upcoming events, soonest first. Seat counts are live.</p>
+          <h1 className="text-3xl font-bold sm:text-4xl">What's on</h1>
+          <p className="mt-1.5 text-ink-soft">Upcoming events, soonest first. Seat counts are live.</p>
         </div>
         {user?.role === 'admin' && (
           <Link
             to="/admin/events/new"
-            className="rounded-[4px] bg-brand px-5 py-2.5 font-semibold text-stock no-underline hover:bg-brand-dark"
+            className="rounded-lg bg-brand px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-dark"
           >
             New event
           </Link>
@@ -54,9 +54,9 @@ export function EventsPage() {
             <p role="status" className="sr-only">
               Loading events…
             </p>
-            <div aria-hidden className="grid gap-5 lg:grid-cols-2">
-              {[0, 1, 2, 3].map((n) => (
-                <div key={n} className="h-44 animate-pulse rounded-md bg-rule/50 motion-reduce:animate-none" />
+            <div aria-hidden className="space-y-5">
+              {[0, 1, 2].map((n) => (
+                <div key={n} className="h-48 animate-pulse rounded-xl bg-rule/60 motion-reduce:animate-none" />
               ))}
             </div>
           </>
@@ -68,32 +68,32 @@ export function EventsPage() {
             </Button>
           </div>
         ) : events.data.items.length === 0 ? (
-          <div className="rounded-md border-2 border-dashed border-ink/40 px-6 py-12 text-center">
+          <div className="rounded-xl border border-rule bg-paper px-6 py-14 text-center">
             {searching ? (
               <>
-                <p className="font-display text-2xl font-extrabold">No events match your search.</p>
+                <p className="text-xl font-bold">No events match your search.</p>
                 <p className="mt-1 text-ink-soft">Try fewer words, another place or wider dates.</p>
                 <button
                   type="button"
                   onClick={() => navigate('/')}
-                  className="mt-5 rounded-[4px] border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-stock"
+                  className="mt-5 rounded-lg border border-field bg-paper px-4 py-2 font-semibold hover:border-ink"
                 >
                   Clear search
                 </button>
               </>
             ) : (
               <>
-                <p className="font-display text-2xl font-extrabold">No upcoming events yet.</p>
+                <p className="text-xl font-bold">No upcoming events yet.</p>
                 <p className="mt-1 text-ink-soft">New shows appear here as soon as they are announced.</p>
               </>
             )}
           </div>
         ) : (
           <>
-            <ul className="grid gap-5 lg:grid-cols-2">
+            <ul className="space-y-5">
               {events.data.items.map((event) => (
                 <li key={event.id}>
-                  <EventStub event={event} />
+                  <EventCard event={event} />
                 </li>
               ))}
             </ul>

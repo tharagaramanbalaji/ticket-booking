@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
-import { formatEventTime, formatMoney, isPast, stampLine } from '../../lib/format'
+import { formatEventTime, formatMoney, isPast } from '../../lib/format'
 import { bookingReference, useCancelBooking, type Booking } from '../../services/bookings'
 
-/** The customer's kept half of a ticket: what they booked, its status and its reference. */
+/** One of the customer's bookings: what they booked, its status and its reference. */
 export function BookingStub({ booking }: { booking: Booking }) {
   const titleId = `booking-${booking.id}`
   const cancelled = booking.status === 'cancelled'
@@ -36,17 +36,17 @@ export function BookingStub({ booking }: { booking: Booking }) {
   return (
     <article
       aria-labelledby={titleId}
-      className={`grid grid-cols-[1fr_auto] rounded-md border-2 bg-stock ${cancelled ? 'border-ink/40 text-ink-soft' : 'border-ink'}`}
+      className={`grid rounded-xl border border-rule bg-paper sm:grid-cols-[minmax(0,1fr)_14rem] ${cancelled ? 'text-ink-soft' : ''}`}
     >
-      <div className="min-w-0 px-5 py-5 sm:px-6">
-        <p className="font-stamp text-xs tracking-[0.12em] uppercase">
-          {stampLine(formatEventTime(booking.event.start_at, booking.event.timezone))}
+      <div className="min-w-0 p-5 sm:p-6">
+        <p className={`text-sm font-semibold ${cancelled ? '' : 'text-brand-dark'}`}>
+          {formatEventTime(booking.event.start_at, booking.event.timezone)}
         </p>
         <h2
           ref={heading}
           id={titleId}
           tabIndex={-1}
-          className="mt-2 font-display text-2xl leading-tight font-extrabold text-balance"
+          className="mt-1.5 text-xl leading-snug font-bold text-balance"
         >
           {booking.event.name}
         </h2>
@@ -70,31 +70,32 @@ export function BookingStub({ booking }: { booking: Booking }) {
             ref={cancelButton}
             type="button"
             onClick={() => setConfirming(true)}
-            className="mt-4 -ml-1 rounded-[4px] px-1 text-start font-semibold whitespace-nowrap text-ink-soft underline underline-offset-4 hover:text-brand-dark"
+            className="mt-4 rounded-lg border border-field px-4 py-2 text-sm font-semibold whitespace-nowrap hover:border-brand hover:text-brand-dark"
           >
             Cancel booking
           </button>
         )}
       </div>
 
-      <div className="flex w-32 flex-col items-center justify-between gap-3 border-l-2 border-dashed border-ink/55 px-3 py-5 text-center sm:w-40">
+      <div className="flex flex-row-reverse items-center justify-between gap-3 border-t border-rule p-5 sm:flex-col sm:items-start sm:border-t-0 sm:border-l sm:p-6">
         <span
-          className={`-rotate-6 rounded-[3px] border-2 px-2 py-0.5 font-stamp text-xs font-bold tracking-[0.14em] uppercase ${
-            cancelled ? 'border-ink-soft text-ink-soft' : 'border-success text-success'
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+            cancelled ? 'bg-stock text-ink-soft' : 'bg-success-soft text-success'
           }`}
         >
+          <span aria-hidden className={`size-1.5 rounded-full ${cancelled ? 'bg-field' : 'bg-success'}`} />
           {cancelled ? 'Cancelled' : 'Confirmed'}
         </span>
         <div>
-          <p className="font-stamp text-xs tracking-[0.12em] text-ink-soft">REFERENCE</p>
-          <p className={`font-stamp text-lg font-bold tracking-[0.1em] ${cancelled ? 'line-through' : ''}`}>
+          <p className="text-xs text-ink-soft">Reference</p>
+          <p className={`text-lg font-bold tracking-[0.08em] tabular-nums ${cancelled ? 'line-through' : ''}`}>
             {bookingReference(booking)}
           </p>
         </div>
       </div>
 
       {confirming && !cancelled && (
-        <div className="reveal col-span-2 space-y-4 border-t-2 border-dashed border-ink/55 px-5 py-5 sm:px-6">
+        <div className="reveal space-y-4 border-t border-rule bg-stock/60 p-5 sm:col-span-2 sm:p-6">
           <p className="font-semibold">
             Cancel {booking.tickets === 1 ? 'this ticket' : `these ${booking.tickets} tickets`}? This cannot be undone.
           </p>

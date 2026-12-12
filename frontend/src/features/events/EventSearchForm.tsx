@@ -65,14 +65,14 @@ export function EventSearchForm({ initial }: { initial: SearchValues }) {
       role="search"
       noValidate
       onSubmit={submit}
-      className="rounded-md border-2 border-ink bg-paper p-4 sm:p-5"
+      className="rounded-xl border border-rule bg-paper p-4 sm:p-5"
     >
       {/* Name and place lead, so on a phone the first tickets still show above the fold. */}
       <div className="grid gap-4 md:grid-cols-[2fr_1.5fr_auto] md:items-start lg:grid-cols-[2fr_1.5fr_1fr_1fr_auto]">
         <TextField label="Search" placeholder="Concerts, talks, shows…" {...field('name')} />
         <TextField label="Location" placeholder="Venue or city" {...field('venue')} />
         {wide && dates}
-        <Button type="submit" className="md:mt-[1.85rem]">
+        <Button type="submit" className="md:mt-[1.625rem]">
           Search
         </Button>
       </div>
@@ -81,7 +81,7 @@ export function EventSearchForm({ initial }: { initial: SearchValues }) {
         onToggle={(e) => setMoreOpen(e.currentTarget.open)}
         className="group mt-3"
       >
-        <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
+        <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
           <svg
             aria-hidden
             viewBox="0 0 16 16"
@@ -89,7 +89,7 @@ export function EventSearchForm({ initial }: { initial: SearchValues }) {
           >
             <path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" />
           </svg>
-          <span className="underline underline-offset-4">More filters</span>
+          <span>More filters</span>
         </summary>
         <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
           {!wide && dates}

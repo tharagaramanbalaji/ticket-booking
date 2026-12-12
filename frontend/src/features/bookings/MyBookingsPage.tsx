@@ -15,8 +15,8 @@ export function MyBookingsPage() {
 
   return (
     <section>
-      <h1 className="font-display text-4xl font-extrabold">My bookings</h1>
-      <p className="mt-1 text-ink-soft">Newest first. Keep the reference to hand at the venue.</p>
+      <h1 className="text-3xl font-bold sm:text-4xl">My bookings</h1>
+      <p className="mt-1.5 text-ink-soft">Newest first. Keep the reference to hand at the venue.</p>
 
       <div className="mt-8">
         {bookings.isPending ? (
@@ -24,9 +24,9 @@ export function MyBookingsPage() {
             <p role="status" className="sr-only">
               Loading your bookings…
             </p>
-            <div aria-hidden className="grid gap-5 lg:grid-cols-2">
+            <div aria-hidden className="space-y-5">
               {[0, 1].map((n) => (
-                <div key={n} className="h-40 animate-pulse rounded-md bg-rule/50 motion-reduce:animate-none" />
+                <div key={n} className="h-40 animate-pulse rounded-xl bg-rule/60 motion-reduce:animate-none" />
               ))}
             </div>
           </>
@@ -38,19 +38,19 @@ export function MyBookingsPage() {
             </Button>
           </div>
         ) : bookings.data.items.length === 0 ? (
-          <div className="rounded-md border-2 border-dashed border-ink/40 px-6 py-12 text-center">
-            <p className="font-display text-2xl font-extrabold">You have no bookings yet.</p>
+          <div className="rounded-xl border border-rule bg-paper px-6 py-14 text-center">
+            <p className="text-xl font-bold">You have no bookings yet.</p>
             <p className="mt-1 text-ink-soft">Tickets you book show up here.</p>
             <Link
               to="/"
-              className="mt-5 inline-block rounded-[4px] border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-stock"
+              className="mt-5 inline-block rounded-lg bg-brand px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-dark"
             >
               Browse events
             </Link>
           </div>
         ) : (
           <>
-            <ul className="grid gap-5 lg:grid-cols-2">
+            <ul className="max-w-4xl space-y-5">
               {bookings.data.items.map((booking) => (
                 <li key={booking.id}>
                   <BookingStub booking={booking} />

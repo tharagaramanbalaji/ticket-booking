@@ -12,10 +12,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@fontsource/anek-latin": "5.3.1",
-    "@fontsource/anek-tamil": "5.3.1",
-    "@fontsource/courier-prime": "5.3.1",
-    "@fontsource/hind-madurai": "5.3.1",
+    "@fontsource-variable/inter": "5.3.2",
     "@tanstack/react-query": "5.108.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",

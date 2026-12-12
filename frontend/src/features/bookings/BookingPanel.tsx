@@ -1,23 +1,16 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { formatMoney, totalPrice } from '../../lib/format'
 import { bookingReference, useBookTickets, type Booking } from '../../services/bookings'
 import type { EventData } from '../../services/events'
 
-interface BookingPanelProps {
-  event: EventData
-  /** Shown as "Not now" when the panel can be closed, as on a ticket in the list. */
-  onClose?: () => void
-  autoFocus?: boolean
-}
-
 /** Choose how many tickets, see the total, then confirm. */
-export function BookingPanel({ event, onClose, autoFocus = false }: BookingPanelProps) {
+export function BookingPanel({ event }: { event: EventData }) {
   const book = useBookTickets(event.id)
   const inputId = useId()
   const messageId = useId()
-  const input = useRef<HTMLInputElement>(null)
   const [value, setValue] = useState('1')
   const [problem, setProblem] = useState<string>()
   const [booked, setBooked] = useState<Booking>()
@@ -25,10 +18,6 @@ export function BookingPanel({ event, onClose, autoFocus = false }: BookingPanel
   const max = event.available_seats
   const tickets = Number.parseInt(value, 10)
   const valid = Number.isInteger(tickets) && tickets >= 1 && tickets <= max
-
-  useEffect(() => {
-    if (autoFocus) input.current?.focus()
-  }, [autoFocus])
 
   function change(next: number) {
     setValue(String(Math.min(Math.max(next, 1), max)))
@@ -55,51 +44,56 @@ export function BookingPanel({ event, onClose, autoFocus = false }: BookingPanel
 
   if (booked) {
     return (
-      <div className="space-y-3">
-        {/* The kept half of the ticket: what was booked, then the reference behind a tear. */}
-        <div role="status" className="rounded-[4px] border-2 border-ink bg-stock">
-          <div className="flex items-start justify-between gap-3 px-4 py-3">
-            <p className="font-semibold">
-              Booked: {booked.tickets} {booked.tickets === 1 ? 'ticket' : 'tickets'} for{' '}
-              {formatMoney(booked.total_price)}.
-            </p>
-            <span
-              aria-hidden
-              className="-rotate-6 rounded-[3px] border-2 border-success px-2 py-0.5 font-stamp text-sm font-bold tracking-[0.16em] text-success"
-            >
-              BOOKED
-            </span>
-          </div>
-          <div className="border-t-2 border-dashed border-ink/55 px-4 py-3">
-            <p className="font-stamp text-xs tracking-[0.12em] text-ink-soft">BOOKING REFERENCE</p>
-            <p className="mt-0.5 font-stamp text-2xl font-bold tracking-[0.12em]">{bookingReference(booked)}</p>
-          </div>
+      <div className="space-y-6">
+        <div role="status" className="rounded-xl bg-success-soft p-5 sm:p-6">
+          <p className="flex items-center gap-2 text-lg font-bold text-success">
+            <svg aria-hidden viewBox="0 0 20 20" className="size-5 shrink-0">
+              <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+              <path d="m6.5 10.2 2.3 2.3 4.7-4.9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Booking confirmed
+          </p>
+          <p className="mt-1">
+            {booked.tickets} {booked.tickets === 1 ? 'ticket' : 'tickets'} for {formatMoney(booked.total_price)}
+          </p>
+          <p className="mt-5 text-sm text-ink-soft">Booking reference</p>
+          <p className="text-2xl font-bold tracking-[0.08em] tabular-nums">{bookingReference(booked)}</p>
+          <p className="mt-1 text-sm text-ink-soft">Show this at the venue.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setBooked(undefined)
-            book.reset()
-          }}
-          className="font-semibold underline underline-offset-4"
-        >
-          Book more tickets
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/bookings"
+            className="rounded-lg bg-brand px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-dark"
+          >
+            View my bookings
+          </Link>
+          <Button
+            type="button"
+            variant="quiet"
+            onClick={() => {
+              setBooked(undefined)
+              book.reset()
+            }}
+          >
+            Book more tickets
+          </Button>
+        </div>
       </div>
     )
   }
 
   const stepper =
-    'grid size-11 place-items-center rounded-[4px] border-2 border-ink text-xl font-semibold hover:bg-ink hover:text-stock disabled:cursor-not-allowed disabled:border-rule disabled:text-ink-soft disabled:hover:bg-transparent'
+    'grid size-11 place-items-center rounded-lg border border-field bg-paper text-ink transition-[border-color,scale] duration-150 ease-snap hover:border-ink enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:border-rule disabled:text-field'
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-4">
+    <form noValidate onSubmit={submit} className="space-y-6">
       {book.isError && <Alert>{book.error.message}</Alert>}
       <div>
-        <label htmlFor={inputId} className="mb-1.5 block font-semibold">
+        <label htmlFor={inputId} className="block font-semibold">
           Tickets
         </label>
-        <div className="flex items-center gap-2">
+        <p className="text-sm text-ink-soft">Up to {max.toLocaleString('en-IN')} available.</p>
+        <div className="mt-3 flex items-center gap-2">
           <button
             type="button"
             aria-label="Fewer tickets"
@@ -107,10 +101,9 @@ export function BookingPanel({ event, onClose, autoFocus = false }: BookingPanel
             onClick={() => change(tickets - 1)}
             className={stepper}
           >
-            <svg aria-hidden viewBox="0 0 16 16" className="size-4"><path d="M3 8h10" stroke="currentColor" strokeWidth="2" /></svg>
+            <svg aria-hidden viewBox="0 0 16 16" className="size-4"><path d="M3 8h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
           </button>
           <input
-            ref={input}
             id={inputId}
             type="number"
             inputMode="numeric"
@@ -123,7 +116,7 @@ export function BookingPanel({ event, onClose, autoFocus = false }: BookingPanel
             }}
             aria-invalid={problem ? true : undefined}
             aria-describedby={problem ? messageId : undefined}
-            className={`no-spinner h-11 w-20 rounded-[4px] border-2 bg-paper text-center font-stamp text-lg font-bold tabular-nums ${problem ? 'border-brand' : 'border-ink'}`}
+            className={`no-spinner h-11 w-20 rounded-lg border bg-paper text-center text-lg font-semibold tabular-nums ${problem ? 'border-brand' : 'border-field'}`}
           />
           <button
             type="button"
@@ -132,33 +125,26 @@ export function BookingPanel({ event, onClose, autoFocus = false }: BookingPanel
             onClick={() => change((Number.isInteger(tickets) ? tickets : 0) + 1)}
             className={stepper}
           >
-            <svg aria-hidden viewBox="0 0 16 16" className="size-4"><path d="M3 8h10M8 3v10" stroke="currentColor" strokeWidth="2" /></svg>
+            <svg aria-hidden viewBox="0 0 16 16" className="size-4"><path d="M3 8h10M8 3v10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
           </button>
         </div>
         {problem && (
-          <p id={messageId} className="mt-1.5 text-sm font-semibold text-brand-dark">
+          <p id={messageId} className="mt-2 text-sm font-semibold text-brand-dark">
             {problem}
           </p>
         )}
       </div>
 
-      <p className="flex items-baseline justify-between border-t-2 border-dashed border-ink/40 pt-3">
-        <span className="font-stamp text-sm tracking-[0.12em]">TOTAL</span>
-        <span data-testid="booking-total" className="font-display text-2xl font-extrabold tabular-nums">
+      <p className="flex items-baseline justify-between border-t border-rule pt-5">
+        <span className="font-semibold">Total</span>
+        <span data-testid="booking-total" className="text-2xl font-bold tabular-nums">
           {formatMoney(totalPrice(event.ticket_price, valid ? tickets : 1))}
         </span>
       </p>
 
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={book.isPending} className="flex-1">
-          {book.isPending ? 'Booking…' : 'Confirm booking'}
-        </Button>
-        {onClose && (
-          <Button type="button" variant="quiet" onClick={onClose}>
-            Not now
-          </Button>
-        )}
-      </div>
+      <Button type="submit" disabled={book.isPending} className="w-full py-3">
+        {book.isPending ? 'Booking…' : 'Confirm booking'}
+      </Button>
     </form>
   )
 }

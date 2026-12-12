@@ -12,13 +12,13 @@ export function SelectField({ label, options, hint, className = '', ...props }: 
   const hintId = `${id}-hint`
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block font-semibold">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
         {label}
       </label>
       <select
         id={id}
         aria-describedby={hint ? hintId : undefined}
-        className="w-full rounded-[4px] border-2 border-ink bg-paper px-3 py-2.5 text-base outline-offset-2 disabled:border-rule disabled:text-ink-soft"
+        className="w-full rounded-lg border border-field bg-paper px-3 py-2.5 text-base outline-offset-2 disabled:border-rule disabled:bg-stock disabled:text-ink-soft"
         {...props}
       >
         {options.map((option) => (

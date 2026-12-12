@@ -11,7 +11,7 @@ export function TextArea({ label, error, className = '', ...props }: TextAreaPro
   const messageId = `${id}-message`
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block font-semibold">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
         {label}
       </label>
       <textarea
@@ -19,8 +19,8 @@ export function TextArea({ label, error, className = '', ...props }: TextAreaPro
         rows={4}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? messageId : undefined}
-        className={`w-full rounded-[4px] border-2 bg-paper px-3 py-2.5 text-base outline-offset-2 ${
-          error ? 'border-brand' : 'border-ink'
+        className={`w-full rounded-lg border bg-paper px-3 py-2.5 text-base outline-offset-2 ${
+          error ? 'border-brand' : 'border-field'
         }`}
         {...props}
       />

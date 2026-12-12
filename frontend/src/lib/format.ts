@@ -53,17 +53,6 @@ export function formatEventTime(startAt: string, timeZone: string): string {
   return `${date} · ${time} ${part(moment, { timeZoneName: 'short' }, 'timeZoneName')}`
 }
 
-/**
- * A stamped ticket line, such as "CONCERT · Tue 20 Jan · 7:00 pm IST". Spaces inside each
- * part do not break, so a narrow ticket wraps only between parts, never mid-time.
- */
-export function stampLine(...parts: string[]): string {
-  return parts
-    .flatMap((part) => part.split(' · '))
-    .map((part) => part.replace(/ /g, ' '))
-    .join(' · ')
-}
-
 /** Whether a moment, such as an event's start, has already passed. */
 export function isPast(iso: string): boolean {
   return new Date(iso).getTime() <= Date.now()

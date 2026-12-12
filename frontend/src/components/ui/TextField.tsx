@@ -13,15 +13,15 @@ export function TextField({ label, error, hint, className = '', ...props }: Text
   const message = error ?? hint
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block font-semibold">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
         {label}
       </label>
       <input
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={message ? messageId : undefined}
-        className={`w-full rounded-[4px] border-2 bg-paper px-3 py-2.5 text-base outline-offset-2 placeholder:text-ink-soft/70 ${
-          error ? 'border-brand' : 'border-ink'
+        className={`w-full rounded-lg border bg-paper px-3 py-2.5 text-base outline-offset-2 placeholder:text-ink-soft/80 disabled:bg-stock disabled:text-ink-soft ${
+          error ? 'border-brand' : 'border-field'
         }`}
         {...props}
       />

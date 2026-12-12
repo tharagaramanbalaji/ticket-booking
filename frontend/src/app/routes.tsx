@@ -5,6 +5,7 @@ import { EditEventPage } from '../features/admin/EditEventPage'
 import { LoggedOutOnly, RequireAdmin, RequireLogin } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
+import { BookingPage } from '../features/bookings/BookingPage'
 import { MyBookingsPage } from '../features/bookings/MyBookingsPage'
 import { EventDetailsPage } from '../features/events/EventDetailsPage'
 import { EventsPage } from '../features/events/EventsPage'
@@ -36,6 +37,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <EventsPage /> },
       { path: 'events/:eventId', element: <EventDetailsPage /> },
+      { path: 'events/:eventId/book', element: <BookingPage /> },
       { path: 'bookings', element: <MyBookingsPage /> },
       {
         path: 'admin/events/new',

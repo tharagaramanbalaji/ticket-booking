@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatEventTime, formatMoney, stampLine, totalPrice } from './format'
+import { formatEventTime, formatMoney, totalPrice } from './format'
 
 test.each([
   ['499.00', '₹499'],
@@ -25,10 +25,4 @@ test('the year is left out for events this year', () => {
   const year = new Date().getFullYear()
 
   expect(formatEventTime(`${year}-06-15T06:30:00Z`, 'Asia/Kolkata')).not.toContain(String(year))
-})
-
-test('a stamped line only breaks between its parts', () => {
-  expect(stampLine('concert', 'Tue 20 Jan · 7:00 pm IST')).toBe(
-    'concert · Tue 20 Jan · 7:00 pm IST',
-  )
 })
