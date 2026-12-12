@@ -1,10 +1,25 @@
-import { formatEventTime, formatMoney, stampLine } from '../../lib/format'
-import { bookingReference, type Booking } from '../../services/bookings'
+import { useRef, useState } from 'react'
+import { Alert } from '../../components/ui/Alert'
+import { Button } from '../../components/ui/Button'
+import { formatEventTime, formatMoney, isPast, stampLine } from '../../lib/format'
+import { bookingReference, useCancelBooking, type Booking } from '../../services/bookings'
 
 /** The customer's kept half of a ticket: what they booked, its status and its reference. */
 export function BookingStub({ booking }: { booking: Booking }) {
   const titleId = `booking-${booking.id}`
   const cancelled = booking.status === 'cancelled'
+  const started = isPast(booking.event.start_at)
+  const [confirming, setConfirming] = useState(false)
+  const cancelButton = useRef<HTMLButtonElement>(null)
+  const cancel = useCancelBooking(booking.id, booking.event.id)
+
+  function keep() {
+    setConfirming(false)
+    cancel.reset()
+    // Back to where the visitor was, rather than the top of the page.
+    requestAnimationFrame(() => cancelButton.current?.focus())
+  }
+
   return (
     <article
       aria-labelledby={titleId}
@@ -24,6 +39,21 @@ export function BookingStub({ booking }: { booking: Booking }) {
         {booking.event.archived_at && (
           <p className="mt-2 text-sm font-semibold text-brand-dark">The organiser has removed this event.</p>
         )}
+        {!cancelled && started && (
+          <p className="mt-2 text-sm text-ink-soft">
+            This event has started, so the booking can no longer be cancelled.
+          </p>
+        )}
+        {!cancelled && !started && !confirming && (
+          <button
+            ref={cancelButton}
+            type="button"
+            onClick={() => setConfirming(true)}
+            className="mt-4 rounded-[4px] px-1 font-semibold text-ink-soft underline underline-offset-4 hover:text-brand-dark"
+          >
+            Cancel booking
+          </button>
+        )}
       </div>
 
       <div className="flex w-32 flex-col items-center justify-between gap-3 border-l-2 border-dashed border-ink/55 px-3 py-5 text-center sm:w-40">
@@ -41,6 +71,23 @@ export function BookingStub({ booking }: { booking: Booking }) {
           </p>
         </div>
       </div>
+
+      {confirming && !cancelled && (
+        <div className="col-span-2 space-y-4 border-t-2 border-dashed border-ink/55 px-5 py-5 sm:px-6">
+          <p className="font-semibold">
+            Cancel {booking.tickets === 1 ? 'this ticket' : `these ${booking.tickets} tickets`}? This cannot be undone.
+          </p>
+          {cancel.isError && <Alert>{cancel.error.message}</Alert>}
+          <div className="flex flex-wrap gap-3">
+            <Button type="button" onClick={() => cancel.mutate()} disabled={cancel.isPending}>
+              {cancel.isPending ? 'Cancelling…' : 'Yes, cancel'}
+            </Button>
+            <Button type="button" variant="quiet" autoFocus onClick={keep}>
+              Keep booking
+            </Button>
+          </div>
+        </div>
+      )}
     </article>
   )
 }

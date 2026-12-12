@@ -51,3 +51,18 @@ export function useMyBookings(page: number) {
     placeholderData: keepPreviousData,
   })
 }
+
+export function useCancelBooking(bookingId: string, eventId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () =>
+      apiRequest<Booking>(`/api/bookings/${encodeURIComponent(bookingId)}/cancel`, { method: 'POST' }),
+    // The seats return to the event, so its counts are refreshed too.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['bookings'] }),
+        queryClient.invalidateQueries({ queryKey: ['events'] }),
+        queryClient.invalidateQueries({ queryKey: ['event', eventId] }),
+      ]),
+  })
+}

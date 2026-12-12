@@ -63,3 +63,8 @@ export function stampLine(...parts: string[]): string {
     .map((part) => part.replace(/ /g, ' '))
     .join(' · ')
 }
+
+/** Whether a moment, such as an event's start, has already passed. */
+export function isPast(iso: string): boolean {
+  return new Date(iso).getTime() <= Date.now()
+}
