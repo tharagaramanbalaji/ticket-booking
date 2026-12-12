@@ -51,8 +51,8 @@ def get_event(session: Session, event_id: uuid.UUID) -> Event:
 
 
 def update_event(session: Session, event_id: uuid.UUID, data: EventRequest) -> Event:
-    event = _lock_event(session, event_id)
-    _require_not_started(event)
+    event = lock_event(session, event_id)
+    require_not_started(event)
     _require_future_start(data)
 
     booked_seats = event.total_seats - event.available_seats
@@ -80,14 +80,14 @@ def update_event(session: Session, event_id: uuid.UUID, data: EventRequest) -> E
 
 def archive_event(session: Session, event_id: uuid.UUID) -> None:
     """Hide an event for good. The row stays, because bookings refer to it."""
-    event = _lock_event(session, event_id)
+    event = lock_event(session, event_id)
     event.archived_at = datetime.now(UTC)
     session.commit()
 
 
 def add_seats(session: Session, event_id: uuid.UUID, seats: int) -> Event:
-    event = _lock_event(session, event_id)
-    _require_not_started(event)
+    event = lock_event(session, event_id)
+    require_not_started(event)
     if event.total_seats + seats > MAX_SEATS:
         raise AppError(
             400, "SEAT_LIMIT_EXCEEDED", f"An event can have at most {MAX_SEATS} seats."
@@ -99,7 +99,7 @@ def add_seats(session: Session, event_id: uuid.UUID, seats: int) -> Event:
     return event
 
 
-def _lock_event(session: Session, event_id: uuid.UUID) -> Event:
+def lock_event(session: Session, event_id: uuid.UUID) -> Event:
     """Load an event and make other changes to it wait until this transaction ends.
 
     Without the lock, two requests could both read the same seat counts, and the second
@@ -128,7 +128,7 @@ def _find_event(session: Session, query: Select[tuple[Event]]) -> Event:
     return event
 
 
-def _require_not_started(event: Event) -> None:
+def require_not_started(event: Event) -> None:
     if event.start_at <= datetime.now(UTC):
         raise AppError(409, "EVENT_ALREADY_STARTED", "This event has already started.")
 
