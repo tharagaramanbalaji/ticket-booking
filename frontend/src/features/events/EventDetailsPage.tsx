@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
+import { AdminPanel } from '../admin/AdminPanel'
 import { useAuth } from '../auth/auth-context'
 import { BookingPanel } from '../bookings/BookingPanel'
 import { formatEventTime, formatMoney, stampLine } from '../../lib/format'
@@ -107,10 +108,10 @@ export function EventDetailsPage() {
             </span>
           </p>
           <div className="mt-5">
-            {started ? (
+            {user?.role === 'admin' ? (
+              <AdminPanel event={data} />
+            ) : started ? (
               <Notice>This event has started, so booking is closed.</Notice>
-            ) : user?.role === 'admin' ? (
-              <Notice>Admins manage events but cannot book tickets.</Notice>
             ) : data.available_seats === 0 ? (
               <Notice>Sold out. Every seat has been booked.</Notice>
             ) : (
