@@ -1,5 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiRequest } from './api-client'
+import type { Page } from './events'
 
 export interface Booking {
   id: string
@@ -39,5 +40,14 @@ export function useBookTickets(eventId: string) {
         queryClient.invalidateQueries({ queryKey: ['event', eventId] }),
         queryClient.invalidateQueries({ queryKey: ['bookings'] }),
       ]),
+  })
+}
+
+/** The signed-in customer's bookings, newest first. */
+export function useMyBookings(page: number) {
+  return useQuery({
+    queryKey: ['bookings', page],
+    queryFn: () => apiRequest<Page<Booking>>(`/api/bookings/me${page > 1 ? `?page=${page}` : ''}`),
+    placeholderData: keepPreviousData,
   })
 }

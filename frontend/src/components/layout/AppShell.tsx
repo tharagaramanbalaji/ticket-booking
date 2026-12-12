@@ -23,6 +23,11 @@ export function AppShell() {
             >
               Events
             </NavLink>
+            {user?.role === 'customer' && (
+              <NavLink to="/bookings" className={navLink}>
+                My bookings
+              </NavLink>
+            )}
           </nav>
           <div className="ml-auto flex items-center gap-4">
             {/* On a phone the bar keeps to one row, so the name gives way to Log out. */}
