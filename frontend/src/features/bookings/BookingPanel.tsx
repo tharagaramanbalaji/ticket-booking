@@ -1,7 +1,8 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { buttonStyles } from '../../components/ui/button-styles'
 import { formatMoney, totalPrice } from '../../lib/format'
 import { bookingReference, useBookTickets, type Booking } from '../../services/bookings'
 import type { EventData } from '../../services/events'
@@ -11,9 +12,15 @@ export function BookingPanel({ event }: { event: EventData }) {
   const book = useBookTickets(event.id)
   const inputId = useId()
   const messageId = useId()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const confirmationRef = useRef<HTMLDivElement>(null)
   const [value, setValue] = useState('1')
   const [problem, setProblem] = useState<string>()
   const [booked, setBooked] = useState<Booking>()
+
+  useEffect(() => {
+    if (booked) confirmationRef.current?.focus()
+  }, [booked])
 
   const max = event.available_seats
   const tickets = Number.parseInt(value, 10)
@@ -32,6 +39,7 @@ export function BookingPanel({ event }: { event: EventData }) {
           ? 'Choose at least 1 ticket.'
           : `Only ${max} ${max === 1 ? 'seat is' : 'seats are'} left.`,
       )
+      inputRef.current?.focus()
       return
     }
     book.mutate(tickets, {
@@ -45,7 +53,12 @@ export function BookingPanel({ event }: { event: EventData }) {
   if (booked) {
     return (
       <div className="space-y-6">
-        <div role="status" className="rounded-xl bg-success-soft p-5 sm:p-6">
+        <div
+          ref={confirmationRef}
+          tabIndex={-1}
+          role="status"
+          className="reveal rounded-xl bg-success-soft p-5 outline-none sm:p-6"
+        >
           <p className="flex items-center gap-2 text-lg font-bold text-success">
             <svg aria-hidden viewBox="0 0 20 20" className="size-5 shrink-0">
               <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -61,10 +74,7 @@ export function BookingPanel({ event }: { event: EventData }) {
           <p className="mt-1 text-sm text-ink-soft">Show this at the venue.</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link
-            to="/bookings"
-            className="rounded-lg bg-brand px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-dark"
-          >
+          <Link to="/bookings" className={buttonStyles()}>
             View my bookings
           </Link>
           <Button
@@ -83,7 +93,7 @@ export function BookingPanel({ event }: { event: EventData }) {
   }
 
   const stepper =
-    'grid size-11 place-items-center rounded-lg border border-field bg-paper text-ink transition-[border-color,scale] duration-150 ease-snap hover:border-ink enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:border-rule disabled:text-field'
+    'grid size-11 place-items-center rounded-lg border border-field bg-paper text-ink transition-[border-color,background-color,scale] duration-150 ease-snap hover:border-ink hover:bg-stock enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:border-rule disabled:text-ink-soft/45 disabled:hover:bg-paper'
 
   return (
     <form noValidate onSubmit={submit} className="space-y-6">
@@ -104,6 +114,7 @@ export function BookingPanel({ event }: { event: EventData }) {
             <svg aria-hidden viewBox="0 0 16 16" className="size-4"><path d="M3 8h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
           </button>
           <input
+            ref={inputRef}
             id={inputId}
             type="number"
             inputMode="numeric"

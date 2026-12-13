@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '../../components/ui/Button'
+import { buttonStyles } from '../../components/ui/button-styles'
 import { TextField } from '../../components/ui/TextField'
 import {
   checkSearch,
@@ -59,6 +60,16 @@ export function EventSearchForm({ initial }: { initial: SearchValues }) {
     </>
   )
 
+  const active = Boolean(
+    initial.name ||
+      initial.venue ||
+      initial.from ||
+      initial.to ||
+      initial.category ||
+      initial.min_price ||
+      initial.max_price,
+  )
+
   return (
     <form
       ref={form}
@@ -85,7 +96,7 @@ export function EventSearchForm({ initial }: { initial: SearchValues }) {
           <svg
             aria-hidden
             viewBox="0 0 16 16"
-            className="size-3.5 transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none"
+            className="size-3.5 transition-transform duration-150 ease-snap group-open:rotate-90 motion-reduce:transition-none"
           >
             <path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" />
           </svg>
@@ -106,6 +117,17 @@ export function EventSearchForm({ initial }: { initial: SearchValues }) {
           />
         </div>
       </details>
+      {active && (
+        <div className="mt-3 flex justify-end border-t border-rule pt-3">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className={buttonStyles({ variant: 'quiet', size: 'sm' })}
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
     </form>
   )
 }

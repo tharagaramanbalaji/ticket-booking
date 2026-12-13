@@ -30,6 +30,7 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-feature-settings: 'cv11', 'ss01';
+    scroll-padding-block-start: 1.5rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -54,6 +55,11 @@
     text-underline-offset: 3px;
   }
 
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   /* Tailwind v4 defaults buttons to cursor: default; restore pointer for enabled controls. */
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']) {
@@ -72,23 +78,27 @@
     margin: 0;
   }
 
-  /* A panel that opens in place (cancelling, archiving) drops in by a few pixels. */
+  /* A panel that opens in place (cancelling, archiving, booking confirmation). */
   .reveal {
     transition:
-      opacity 200ms var(--ease-snap),
-      translate 200ms var(--ease-snap);
+      opacity 180ms var(--ease-snap),
+      translate 180ms var(--ease-snap),
+      scale 180ms var(--ease-snap);
     @starting-style {
       opacity: 0;
       translate: 0 -4px;
+      scale: 0.985;
     }
   }
 
-  /* Reduced motion keeps the fade and drops the movement. */
+  /* Reduced motion keeps the fade and drops the movement and scale. */
   @media (prefers-reduced-motion: reduce) {
     .reveal {
       translate: none;
+      scale: 1;
       @starting-style {
         translate: none;
+        scale: 1;
       }
     }
   }

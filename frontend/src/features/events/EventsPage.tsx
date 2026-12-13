@@ -3,6 +3,7 @@ import { usePageTitle } from '../../lib/page'
 import { useAuth } from '../auth/auth-context'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { buttonStyles } from '../../components/ui/button-styles'
 import { Pagination } from '../../components/ui/Pagination'
 import { apiQueryFromUrl, hasSearch, valuesFromUrl } from '../../lib/event-query'
 import { useEventSearch } from '../../services/events'
@@ -34,10 +35,7 @@ export function EventsPage() {
           <p className="mt-1.5 text-ink-soft">Upcoming events, soonest first. Seat counts are live.</p>
         </div>
         {user?.role === 'admin' && (
-          <Link
-            to="/admin/events/new"
-            className="rounded-lg bg-brand px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-dark"
-          >
+          <Link to="/admin/events/new" className={buttonStyles()}>
             New event
           </Link>
         )}
@@ -56,7 +54,7 @@ export function EventsPage() {
             </p>
             <div aria-hidden className="space-y-5">
               {[0, 1, 2].map((n) => (
-                <div key={n} className="h-48 animate-pulse rounded-xl bg-rule/60 motion-reduce:animate-none" />
+                <div key={n} className="h-[13.75rem] animate-pulse rounded-xl bg-rule/60 motion-reduce:animate-none" />
               ))}
             </div>
           </>
@@ -76,7 +74,7 @@ export function EventsPage() {
                 <button
                   type="button"
                   onClick={() => navigate('/')}
-                  className="mt-5 rounded-lg border border-field bg-paper px-4 py-2 font-semibold hover:border-ink"
+                  className={buttonStyles({ variant: 'quiet', className: 'mt-5' })}
                 >
                   Clear search
                 </button>
@@ -90,6 +88,11 @@ export function EventsPage() {
           </div>
         ) : (
           <>
+            <p role="status" className="mb-4 text-sm text-ink-soft tabular-nums">
+              {searching
+                ? `${events.data.total.toLocaleString('en-IN')} ${events.data.total === 1 ? 'event' : 'events'} found`
+                : `${events.data.total.toLocaleString('en-IN')} ${events.data.total === 1 ? 'upcoming event' : 'upcoming events'}`}
+            </p>
             <ul className="space-y-5">
               {events.data.items.map((event) => (
                 <li key={event.id}>

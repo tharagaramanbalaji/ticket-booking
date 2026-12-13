@@ -20,7 +20,7 @@ export function TextField({ label, error, hint, className = '', ...props }: Text
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={message ? messageId : undefined}
-        className={`w-full rounded-lg border bg-paper px-3 py-2.5 text-base outline-offset-2 placeholder:text-ink-soft/80 disabled:bg-stock disabled:text-ink-soft ${
+        className={`w-full rounded-lg border bg-paper px-3 py-2.5 text-base outline-offset-2 placeholder:text-ink-soft disabled:bg-stock disabled:text-ink-soft ${
           error ? 'border-brand' : 'border-field'
         }`}
         {...props}

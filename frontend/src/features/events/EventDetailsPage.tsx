@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router'
+import { buttonStyles } from '../../components/ui/button-styles'
 import { AdminPanel } from '../admin/AdminPanel'
 import { useAuth } from '../auth/auth-context'
 import { imageFor } from '../../lib/event-image'
@@ -21,7 +22,9 @@ export function EventDetailsPage() {
             <img
               src={imageFor(data.category)}
               alt=""
-              className="mt-4 aspect-video w-full rounded-2xl object-cover sm:aspect-[21/9]"
+              width={1200}
+              height={514}
+              className="mt-4 aspect-video w-full rounded-2xl object-cover outline-1 -outline-offset-1 outline-black/10 sm:aspect-[21/9]"
             />
 
             <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -48,7 +51,10 @@ export function EventDetailsPage() {
                 )}
               </div>
 
-              <aside aria-label="Tickets" className="self-start rounded-xl border border-rule bg-paper p-6 lg:sticky lg:top-6">
+              <aside
+                aria-label="Tickets"
+                className="self-start overscroll-contain rounded-xl border border-rule bg-paper p-6 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto"
+              >
                 <p className="text-2xl font-bold tabular-nums">
                   {formatMoney(data.ticket_price)}
                   {data.ticket_price !== '0.00' && <span className="text-base font-normal text-ink-soft"> per ticket</span>}
@@ -67,10 +73,7 @@ export function EventDetailsPage() {
                   ) : data.available_seats === 0 ? (
                     <Notice>Sold out. Every seat has been booked.</Notice>
                   ) : (
-                    <Link
-                      to={`/events/${data.id}/book`}
-                      className="block rounded-lg bg-brand px-5 py-3 text-center font-semibold text-white no-underline transition-[background-color,scale] duration-150 ease-snap hover:bg-brand-dark active:scale-[0.97]"
-                    >
+                    <Link to={`/events/${data.id}/book`} className={buttonStyles({ className: 'w-full py-3' })}>
                       Book tickets
                     </Link>
                   )}
@@ -95,7 +98,7 @@ function Fact({ label, icon, children }: { label: string; icon: string; children
           <path d={icon} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
-      <div>
+      <div className="min-w-0 break-words">
         <dt className="text-sm text-ink-soft">{label}</dt>
         <dd className="font-semibold">{children}</dd>
       </div>

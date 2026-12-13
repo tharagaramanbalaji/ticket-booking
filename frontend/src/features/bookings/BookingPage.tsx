@@ -32,7 +32,13 @@ export function BookingPage() {
             </div>
 
             <section aria-labelledby="order-summary" className="overflow-hidden rounded-xl border border-rule bg-paper">
-              <img src={imageFor(event.category)} alt="" className="aspect-video w-full object-cover" />
+              <img
+                src={imageFor(event.category)}
+                alt=""
+                width={640}
+                height={360}
+                className="aspect-video w-full object-cover outline-1 -outline-offset-1 outline-black/10"
+              />
               <div className="p-6">
                 <h2 id="order-summary" className="text-sm font-semibold text-ink-soft">
                   Order summary

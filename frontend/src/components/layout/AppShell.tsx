@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../../features/auth/auth-context'
+import { buttonStyles } from '../ui/button-styles'
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
-  `rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap no-underline ${
+  `rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap no-underline transition-colors duration-150 ease-snap ${
     isActive ? 'bg-stock text-ink' : 'text-ink-soft hover:bg-stock hover:text-ink'
   }`
 
@@ -30,6 +31,12 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-paper focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:no-underline focus:ring-2 focus:ring-ink"
+      >
+        Skip to content
+      </a>
       <header className="border-b border-rule bg-paper">
         <div className="mx-auto flex max-w-6xl items-center gap-x-3 px-4 py-3 sm:gap-x-8 sm:px-8">
           <Link to="/" className="text-2xl font-extrabold tracking-tight text-brand no-underline">
@@ -49,19 +56,19 @@ export function AppShell() {
               </NavLink>
             )}
           </nav>
-          <div className="ml-auto flex items-center gap-4">
-            <p className="hidden text-sm font-semibold sm:block">{user?.name}</p>
+          <div className="ml-auto flex min-w-0 items-center gap-4">
+            <p className="hidden max-w-44 truncate text-sm font-semibold sm:block">{user?.name}</p>
             <button
               type="button"
               onClick={logout}
-              className="rounded-md border border-field px-3 py-1.5 text-sm font-semibold whitespace-nowrap hover:border-ink"
+              className={buttonStyles({ variant: 'quiet', size: 'sm', className: 'whitespace-nowrap' })}
             >
               Log out
             </button>
           </div>
         </div>
       </header>
-      <main ref={main} tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 outline-none sm:px-8 sm:py-10">
+      <main id="main-content" ref={main} tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 outline-none sm:px-8 sm:py-10">
         <Outlet />
       </main>
     </div>

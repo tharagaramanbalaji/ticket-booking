@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { buttonStyles } from '../../components/ui/button-styles'
 import { TextField } from '../../components/ui/TextField'
 import { useFocusFirstInvalid } from '../../lib/page'
 import { useAddSeats, useArchiveEvent } from '../../services/admin-events'
@@ -19,10 +20,7 @@ export function AdminPanel({ event }: { event: EventData }) {
         </p>
       ) : (
         <>
-          <Link
-            to={`/admin/events/${event.id}/edit`}
-            className="block rounded-lg bg-brand px-5 py-2.5 text-center font-semibold text-white no-underline hover:bg-brand-dark"
-          >
+          <Link to={`/admin/events/${event.id}/edit`} className={buttonStyles({ className: 'w-full' })}>
             Edit event
           </Link>
           <AddSeats event={event} />
@@ -61,6 +59,7 @@ function AddSeats({ event }: { event: EventData }) {
     <form ref={form} noValidate onSubmit={submit} className="space-y-3 border-t border-rule pt-5">
       <TextField
         label="Seats to add"
+        placeholder="e.g. 25"
         inputMode="numeric"
         value={seats}
         error={error}

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Link } from 'react-router'
+import { buttonStyles } from '../../components/ui/button-styles'
 import { useAuth } from '../auth/auth-context'
 import { imageFor } from '../../lib/event-image'
 import { formatEventTime, formatMoney } from '../../lib/format'
@@ -27,11 +28,13 @@ export function EventCard({ event }: { event: EventData }) {
       aria-labelledby={titleId}
       className="group relative grid overflow-hidden rounded-xl border border-rule bg-paper transition-[border-color] duration-150 hover:border-field sm:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)]"
     >
-      <div className="overflow-hidden bg-stock">
+      <div className="overflow-hidden bg-stock outline-1 -outline-offset-1 outline-black/10 sm:min-h-52">
         <img
           src={imageFor(event.category)}
           alt=""
-          className="aspect-video size-full object-cover transition-[scale] duration-300 ease-snap group-hover:scale-[1.03] motion-reduce:transition-none sm:aspect-auto"
+          width={640}
+          height={360}
+          className="aspect-video size-full object-cover transition-transform duration-150 ease-snap motion-safe:group-hover:scale-[1.015] motion-reduce:transition-none sm:aspect-auto"
         />
       </div>
 
@@ -66,15 +69,12 @@ export function EventCard({ event }: { event: EventData }) {
                 type="button"
                 disabled
                 aria-describedby={isAdmin ? noteId : undefined}
-                className="cursor-not-allowed rounded-lg bg-rule px-5 py-2.5 font-semibold text-ink-soft"
+                className="cursor-not-allowed rounded-lg border border-transparent bg-rule px-5 py-2.5 font-semibold text-ink-soft"
               >
                 {soldOut ? 'Sold out' : 'Book tickets'}
               </button>
             ) : (
-              <Link
-                to={`/events/${event.id}/book`}
-                className="inline-block rounded-lg bg-brand px-5 py-2.5 font-semibold text-white no-underline transition-[background-color,scale] duration-150 ease-snap hover:bg-brand-dark active:scale-[0.97]"
-              >
+              <Link to={`/events/${event.id}/book`} className={buttonStyles()}>
                 Book tickets
               </Link>
             )}

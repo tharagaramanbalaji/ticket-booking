@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { buttonStyles } from '../../components/ui/button-styles'
 import { Pagination } from '../../components/ui/Pagination'
 import { usePageTitle } from '../../lib/page'
 import { useMyBookings } from '../../services/bookings'
@@ -26,7 +27,7 @@ export function MyBookingsPage() {
             </p>
             <div aria-hidden className="space-y-5">
               {[0, 1].map((n) => (
-                <div key={n} className="h-40 animate-pulse rounded-xl bg-rule/60 motion-reduce:animate-none" />
+                <div key={n} className="h-48 animate-pulse rounded-xl bg-rule/60 motion-reduce:animate-none" />
               ))}
             </div>
           </>
@@ -41,10 +42,7 @@ export function MyBookingsPage() {
           <div className="rounded-xl border border-rule bg-paper px-6 py-14 text-center">
             <p className="text-xl font-bold">You have no bookings yet.</p>
             <p className="mt-1 text-ink-soft">Tickets you book show up here.</p>
-            <Link
-              to="/"
-              className="mt-5 inline-block rounded-lg bg-brand px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-dark"
-            >
+            <Link to="/" className={buttonStyles({ className: 'mt-5' })}>
               Browse events
             </Link>
           </div>

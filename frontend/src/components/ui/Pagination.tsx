@@ -15,8 +15,10 @@ export function Pagination({ page, totalPages, hrefFor }: PaginationProps) {
       aria-disabled={!enabled}
       tabIndex={enabled ? undefined : -1}
       onClick={(e) => !enabled && e.preventDefault()}
-      className={`rounded-lg border bg-paper px-4 py-2 text-sm font-semibold no-underline ${
-        enabled ? 'border-field hover:border-ink' : 'pointer-events-none border-rule text-ink-soft'
+      className={`rounded-lg border bg-paper px-4 py-2 text-sm font-semibold no-underline transition-[border-color,background-color,scale] duration-150 ease-snap ${
+        enabled
+          ? 'border-field hover:border-ink hover:bg-stock active:scale-[0.97]'
+          : 'pointer-events-none border-rule text-ink-soft'
       }`}
     >
       {label}

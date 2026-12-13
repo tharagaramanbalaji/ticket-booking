@@ -1,5 +1,6 @@
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
+import { BackLink } from '../events/EventLoader'
 import { requestFromValues, valuesFromEvent } from '../../lib/event-form'
 import { usePageTitle } from '../../lib/page'
 import { useUpdateEvent } from '../../services/admin-events'
@@ -15,9 +16,7 @@ export function EditEventPage() {
 
   return (
     <section className="max-w-3xl">
-      <Link to={`/events/${eventId}`} className="text-sm font-semibold text-ink-soft no-underline hover:text-ink">
-        Back to the event
-      </Link>
+      <BackLink to={`/events/${eventId}`}>Back to the event</BackLink>
       <h1 className="mt-4 text-3xl font-bold sm:text-4xl">Edit event</h1>
       <div className="mt-8">
         {event.isPending ? (

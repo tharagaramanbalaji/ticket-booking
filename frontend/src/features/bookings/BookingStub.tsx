@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { buttonStyles } from '../../components/ui/button-styles'
 import { formatEventTime, formatMoney, isPast } from '../../lib/format'
 import { bookingReference, useCancelBooking, type Booking } from '../../services/bookings'
 
@@ -77,7 +78,11 @@ export function BookingStub({ booking }: { booking: Booking }) {
             ref={cancelButton}
             type="button"
             onClick={() => setConfirming(true)}
-            className="mt-4 rounded-lg border border-field px-4 py-2 text-sm font-semibold whitespace-nowrap hover:border-brand hover:text-brand-dark"
+            className={buttonStyles({
+              variant: 'quiet',
+              size: 'sm',
+              className: 'mt-4 whitespace-nowrap hover:border-brand hover:text-brand-dark',
+            })}
           >
             Cancel booking
           </button>
