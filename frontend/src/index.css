@@ -53,6 +53,12 @@
   a {
     text-underline-offset: 3px;
   }
+
+  /* Tailwind v4 defaults buttons to cursor: default; restore pointer for enabled controls. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
 }
 
 @layer components {
