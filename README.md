@@ -6,7 +6,7 @@ Customers can search upcoming events, book tickets, and view or cancel their boo
 
 ## Status
 
-**Phase 7: every feature works in the web app.** The backend API is complete: customers can register, log in, browse, search and filter upcoming events, book tickets, see their bookings and cancel them before the event starts, and admins can create, update and archive events and add seats. The web app now covers all of it: customers browse, search, book, see their bookings under My bookings and cancel them; admins create events, edit them, add seats and archive them from each event's page. Delivery, screenshots and the test report come next.
+**Phase 8: delivery.** Every feature works in the API and the web app: customers register, log in, browse, search and filter upcoming events, book tickets on a booking page, see their bookings and cancel them before the event starts; admins create, edit and archive events and add seats. Both test suites pass (see the [test report](TEST_REPORT.md)). The AI conversation histories come next.
 
 ## Technology
 
@@ -22,6 +22,21 @@ The backend is a modular monolith with three features: `auth`, `events` and `boo
 Booking and cancellation lock the event row and run in a single transaction. That prevents overselling and stops a cancellation from returning seats twice.
 
 FastAPI serves interactive API documentation at `/docs`.
+
+The web app is a React single-page app. TanStack Query keeps server data, React Router handles the pages, and every request goes through one API client that attaches the token and turns error responses into messages. Each event category has its own picture, drawn as SVG for this project.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Upcoming events, one per row with a picture](screenshots/02-events.png) | ![An event's page](screenshots/03-event-details.png) |
+| Upcoming events, with search and filters | An event's page |
+| ![Choosing tickets on the booking page](screenshots/04-booking.png) | ![A confirmed booking with its reference](screenshots/05-booking-confirmed.png) |
+| Booking page with an order summary | A confirmed booking |
+| ![My bookings](screenshots/06-my-bookings.png) | ![An admin managing an event](screenshots/07-admin-event.png) |
+| My bookings, where tickets can be cancelled | Admins edit, add seats or archive |
+| ![Creating an event](screenshots/08-admin-new-event.png) | ![Logging in](screenshots/01-login.png) |
+| Admins create events | Log in |
 
 ## Development setup
 
@@ -85,11 +100,21 @@ With the backend running, from the `frontend` folder:
 npm install
 npm run dev      # http://127.0.0.1:5173, with /api passed to the backend
 npm test         # Vitest and React Testing Library
+npm run test:coverage  # the same, with coverage
 npm run lint     # oxlint
 npm run build    # type-checks and builds for production
 ```
 
 The development server passes every `/api` request to `API_PROXY_TARGET`, or to http://127.0.0.1:8000 when it is not set, so the browser only ever talks to one address.
+
+## Testing
+
+```sh
+cd backend && pytest --cov=app        # 236 tests, 99% coverage
+cd frontend && npm run test:coverage  # 113 tests, 97% line coverage
+```
+
+The [test report](TEST_REPORT.md) lists the results by area, the concurrency tests and what is not covered.
 
 ## My AI Usage
 
