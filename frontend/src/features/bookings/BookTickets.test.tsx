@@ -101,6 +101,7 @@ test('a typed number above the seats left is explained', async () => {
   await user.click(screen.getByRole('button', { name: 'Confirm booking' }))
 
   expect(screen.getByLabelText('Tickets')).toHaveAccessibleDescription('Only 5 seats are left.')
+  expect(screen.getByLabelText('Tickets')).toHaveFocus()
   expect(sent).toEqual([])
 })
 
@@ -117,6 +118,7 @@ test('booking confirms the tickets and updates the seats left', async () => {
   expect(confirmation).toHaveTextContent('Booking confirmed')
   expect(confirmation).toHaveTextContent('2 tickets for ₹998')
   expect(confirmation).toHaveTextContent('AB12CD34')
+  expect(confirmation).toHaveFocus()
   expect(screen.getByRole('link', { name: 'View my bookings' })).toHaveAttribute('href', '/bookings')
   expect(sent).toEqual([{ tickets: 2 }])
   await waitFor(() => expect(screen.getByTestId('seats-left')).toHaveTextContent('140 of 300 seats left'))

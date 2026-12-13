@@ -46,6 +46,8 @@ test('upcoming events are listed with a picture and the facts needed to choose',
   // The category's picture is decorative: the name already says what the event is.
   expect(concert.querySelector('img')).toHaveAttribute('src', '/events/concert.svg')
   expect(concert.querySelector('img')).toHaveAttribute('alt', '')
+  expect(concert.querySelector('img')).toHaveAttribute('width', '640')
+  expect(concert.querySelector('img')).toHaveAttribute('height', '360')
 
   const talk = stubFor("Founders' Talk")
   expect(within(talk).getByText('Free')).toBeInTheDocument()

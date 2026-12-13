@@ -128,3 +128,26 @@ test('on a wide screen the dates sit in the main row', async () => {
   expect(screen.getByLabelText('Category')).not.toBeVisible()
   vi.unstubAllGlobals()
 })
+
+test('active searches announce how many events matched and can be cleared', async () => {
+  signIn()
+  mockEventSearch((params) =>
+    HttpResponse.json(
+      page(
+        params.get('name')
+          ? [makeEvent({ id: '1', name: 'Jazz Night' }), makeEvent({ id: '2', name: 'Folk Night' })]
+          : [makeEvent({ id: '3', name: 'All Events Show' })],
+      ),
+    ),
+  )
+  const { user, router } = renderApp('/?name=Night')
+
+  await screen.findByRole('article', { name: 'Jazz Night' })
+  expect(screen.getByRole('status')).toHaveTextContent('2 events found')
+
+  await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+  expect(await screen.findByRole('article', { name: 'All Events Show' })).toBeInTheDocument()
+  expect(router.state.location.search).toBe('')
+  expect(screen.getByLabelText('Search')).toHaveValue('')
+})

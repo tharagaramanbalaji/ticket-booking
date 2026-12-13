@@ -81,3 +81,14 @@ test('a cancelled booking is announced and focus stays on the booking', async ()
   await waitFor(() => expect(within(card).getByRole('status')).toHaveTextContent('Booking cancelled.'))
   expect(within(card).getByRole('heading', { name: 'Margazhi Evening Concert' })).toHaveFocus()
 })
+
+test('a skip link jumps straight to the main content', async () => {
+  signIn()
+  mockEventSearch()
+  renderApp('/')
+  await screen.findByRole('article', { name: 'Margazhi Evening Concert' })
+
+  const skip = screen.getByRole('link', { name: 'Skip to content' })
+  expect(skip).toHaveAttribute('href', '#main-content')
+  expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content')
+})
