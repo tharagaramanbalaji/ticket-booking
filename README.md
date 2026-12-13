@@ -65,6 +65,11 @@ Prerequisites: Git, Docker with Docker Compose, Python 3.12, and Node.js 22.12 o
 
 ### Admin account
 
+- **Demo admin login (hosted deployment):**
+  - **Email:** `admin@example.com`
+  - **Password:** `admin123`
+- **Customer accounts:** Any visitor can register directly on `/register`.
+
 Registration only creates customers. The admin is created from `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` when the backend container starts. An existing admin is never changed, so editing `ADMIN_PASSWORD` later does not change the password.
 
 ### Working on the backend
