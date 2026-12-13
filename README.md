@@ -107,6 +107,14 @@ npm run build    # type-checks and builds for production
 
 The development server passes every `/api` request to `API_PROXY_TARGET`, or to http://127.0.0.1:8000 when it is not set, so the browser only ever talks to one address.
 
+## Deploying (Managed PaaS Split)
+
+To host the database, API, and web app separately on managed platforms:
+
+1. **PostgreSQL 17 (Neon, Supabase, or Render Postgres):** Create a database and copy its direct connection string (`postgres://` and `postgresql://` URLs automatically use the `psycopg` driver).
+2. **Backend (Render via [render.yaml](render.yaml), or Railway / Fly.io):** Deploy `./backend` from [backend/Dockerfile](backend/Dockerfile). Migrations and `seed_admin` run automatically on boot and bind `$PORT`. Set `DATABASE_URL`, `JWT_SECRET_KEY`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `CORS_ORIGINS` (your frontend origin, e.g. `https://your-app.vercel.app`). Health check path: `/api/health`.
+3. **Frontend (Vercel, Netlify, or Cloudflare Pages):** Deploy `./frontend` (`npm run build`, output `dist`). Set `VITE_API_BASE_URL` to your deployed backend URL. [frontend/vercel.json](frontend/vercel.json) and [frontend/public/_redirects](frontend/public/_redirects) handle client-side React Router paths on refresh.
+
 ## Testing
 
 ```sh

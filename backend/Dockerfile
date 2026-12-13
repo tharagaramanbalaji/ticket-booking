@@ -18,4 +18,4 @@ USER appuser
 EXPOSE 8000
 
 # exec lets the server receive Docker's stop signal directly.
-CMD ["sh", "-c", "alembic upgrade head && python -m app.auth.seed_admin && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && python -m app.auth.seed_admin && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers"]

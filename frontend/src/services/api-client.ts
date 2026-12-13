@@ -84,6 +84,11 @@ interface RequestOptions {
   body?: unknown
 }
 
+function apiOrigin(): string {
+  const configured = import.meta.env.VITE_API_BASE_URL?.trim()
+  return configured ? configured : window.location.origin
+}
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const session = getSession()
   const headers: Record<string, string> = { Accept: 'application/json' }
@@ -92,7 +97,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   let response: Response
   try {
-    response = await fetch(new URL(path, window.location.origin), {
+    response = await fetch(new URL(path, apiOrigin()), {
       method: options.method ?? 'GET',
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
