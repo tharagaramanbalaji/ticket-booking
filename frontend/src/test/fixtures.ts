@@ -35,6 +35,8 @@ export function mockLogin(respond: () => Response | Promise<Response> = () => Ht
   return sent
 }
 
+import type { EventSection } from '../services/events'
+
 export interface EventData {
   id: string
   event_code: string
@@ -47,6 +49,7 @@ export interface EventData {
   ticket_price: string
   total_seats: number
   available_seats: number
+  sections: EventSection[]
   archived_at: string | null
   created_at: string
   updated_at: string
@@ -69,6 +72,7 @@ export function makeEvent(changes: Partial<EventData> = {}): EventData {
     ticket_price: '499.00',
     total_seats: 300,
     available_seats: 142,
+    sections: [],
     archived_at: null,
     created_at: '2098-12-01T09:30:00Z',
     updated_at: '2098-12-01T09:30:00Z',
@@ -107,6 +111,8 @@ export const admin: User = {
 export interface BookingData {
   id: string
   event: { id: string; name: string; venue: string; start_at: string; timezone: string; archived_at: string | null }
+  section_id: string | null
+  section_name: string | null
   tickets: number
   unit_price_at_booking: string
   total_price: string
@@ -130,6 +136,8 @@ export function makeBooking(changes: Partial<BookingData> = {}): BookingData {
       timezone: 'Asia/Kolkata',
       archived_at: null,
     },
+    section_id: null,
+    section_name: null,
     tickets: 2,
     unit_price_at_booking: '499.00',
     total_price: '998.00',

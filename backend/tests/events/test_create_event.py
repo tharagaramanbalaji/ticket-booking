@@ -51,6 +51,7 @@ def test_an_admin_can_create_an_event_with_every_seat_available(create_event, se
         "id": str(event.id),
         "start_at": as_json(START_AT),
         "available_seats": 200,
+        "sections": [],
         "archived_at": None,
         "created_at": as_json(event.created_at),
         "updated_at": as_json(event.updated_at),
