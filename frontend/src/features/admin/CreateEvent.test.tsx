@@ -1,11 +1,9 @@
 import { screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 import { admin, apiError, makeEvent, mockEventSearch, signIn } from '../../test/fixtures'
 import { renderApp } from '../../test/render'
 
-// Typing into all ten fields can pass the default 5 seconds when the whole suite runs at once.
-vi.setConfig({ testTimeout: 15_000 })
 import { server } from '../../test/server'
 
 /** Answer event creation with the given handler and record what was sent. */
