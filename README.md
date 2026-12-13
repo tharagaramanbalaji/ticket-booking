@@ -4,10 +4,6 @@ A full-stack application for discovering events and booking tickets, built with 
 
 Customers can search upcoming events, book tickets (including interactive venue zone selection for multi-tier events), and view or cancel their bookings. Admins can create, update and archive events, configure optional ticket sections, and add seats. Bookings stay correct when several people compete for the last ticket.
 
-## Status
-
-**Phase 8: delivery (complete).** Every feature works in the API and the web app: customers register, log in, browse, search and filter upcoming events, choose a venue zone when an event uses tiered sections, book tickets on a booking page, see their bookings and cancel them before the event starts; admins create, edit and archive events, configure optional ticket sections with presets, and add seats. Both test suites pass (see the [test report](TEST_REPORT.md)), and the redacted AI conversation histories are recorded in [prompts/](prompts/README.md).
-
 ## Technology
 
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL
