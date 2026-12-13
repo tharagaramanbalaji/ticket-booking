@@ -24,6 +24,7 @@ function signIn(expiresIn = 1800) {
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.unstubAllEnvs()
 })
 
 describe('apiRequest', () => {
@@ -145,6 +146,22 @@ describe('apiRequest', () => {
 
     expect(expired).not.toHaveBeenCalled()
     stopListening()
+  })
+
+  test('uses VITE_API_BASE_URL when configured', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.sabha.example.com/')
+    let requestedUrl = ''
+    server.use(
+      http.get('https://api.sabha.example.com/api/health', ({ request }) => {
+        requestedUrl = request.url
+        return HttpResponse.json({ status: 'ok' })
+      }),
+    )
+
+    const result = await apiRequest<{ status: string }>('/api/health')
+
+    expect(result).toEqual({ status: 'ok' })
+    expect(requestedUrl).toBe('https://api.sabha.example.com/api/health')
   })
 })
 

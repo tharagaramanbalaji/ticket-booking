@@ -8,7 +8,7 @@ JWT_LINE = f"JWT_SECRET_KEY={'k' * 32}\n"
 
 @pytest.fixture
 def env_file(tmp_path, monkeypatch):
-    for name in ("DATABASE_URL", "JWT_SECRET_KEY", "ACCESS_TOKEN_EXPIRE_MINUTES"):
+    for name in ("DATABASE_URL", "JWT_SECRET_KEY", "ACCESS_TOKEN_EXPIRE_MINUTES", "CORS_ORIGINS"):
         monkeypatch.delenv(name, raising=False)
     return tmp_path / ".env"
 
@@ -53,3 +53,34 @@ def test_a_short_signing_key_is_rejected(env_file):
 
     with pytest.raises(ValidationError, match="jwt_secret_key"):
         Settings(_env_file=env_file)
+
+
+@pytest.mark.parametrize(
+    ("raw_url", "expected"),
+    [
+        ("postgres://u:p@db.neon.tech/app", "postgresql+psycopg://u:p@db.neon.tech/app"),
+        (
+            "postgresql://u:p@db.neon.tech/app?sslmode=require",
+            "postgresql+psycopg://u:p@db.neon.tech/app?sslmode=require",
+        ),
+        ("postgresql+psycopg://u:p@localhost/app", "postgresql+psycopg://u:p@localhost/app"),
+    ],
+)
+def test_managed_postgres_urls_use_psycopg_driver(env_file, raw_url, expected):
+    env_file.write_text(f"DATABASE_URL={raw_url}\n" + JWT_LINE)
+
+    assert Settings(_env_file=env_file).database_url == expected
+
+
+def test_cors_origins_are_trimmed_and_split(env_file):
+    env_file.write_text(
+        "DATABASE_URL=postgresql+psycopg://localhost/example\n"
+        + JWT_LINE
+        + "CORS_ORIGINS= https://web.vercel.app/ , http://localhost:5173 , \n"
+    )
+
+    assert Settings(_env_file=env_file).cors_origin_list == [
+        "https://web.vercel.app",
+        "http://localhost:5173",
+    ]
+
