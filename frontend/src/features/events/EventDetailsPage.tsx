@@ -5,6 +5,7 @@ import { useAuth } from '../auth/auth-context'
 import { imageFor } from '../../lib/event-image'
 import { formatEventTime, formatMoney } from '../../lib/format'
 import { hasStarted } from '../../services/events'
+import { SectionZoneMap } from '../bookings/SectionZoneMap'
 import { BackLink, EventLoader, Notice } from './EventLoader'
 
 export function EventDetailsPage() {
@@ -16,6 +17,9 @@ export function EventDetailsPage() {
       {(data) => {
         const started = hasStarted(data)
         const low = data.available_seats > 0 && data.available_seats <= 10
+        const sections = data.sections ?? []
+        const hasSections = sections.length >= 2
+        const pricesVary = hasSections && new Set(sections.map((s) => s.ticket_price)).size > 1
         return (
           <section>
             <BackLink to="/">All events</BackLink>
@@ -49,6 +53,26 @@ export function EventDetailsPage() {
                     <p className="mt-3 max-w-prose leading-relaxed text-pretty text-ink-soft">{data.description}</p>
                   </>
                 )}
+                {hasSections && (
+                  <div className="mt-10">
+                    <div className="mx-auto max-w-md text-center">
+                      <h2 className="text-xl font-bold">Venue zones</h2>
+                      <p className="mt-1 mb-5 text-sm text-ink-soft">
+                        {user?.role !== 'admin' && !started && data.available_seats > 0
+                          ? 'Select a zone to go straight to booking.'
+                          : 'Stage layout and live seats per zone.'}
+                      </p>
+                    </div>
+                    <SectionZoneMap
+                      sections={sections}
+                      linkTo={
+                        user?.role !== 'admin' && !started && data.available_seats > 0
+                          ? (s) => `/events/${data.id}/book?section=${encodeURIComponent(s.id)}`
+                          : undefined
+                      }
+                    />
+                  </div>
+                )}
               </div>
 
               <aside
@@ -56,6 +80,9 @@ export function EventDetailsPage() {
                 className="self-start overscroll-contain rounded-xl border border-rule bg-paper p-6 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto"
               >
                 <p className="text-2xl font-bold tabular-nums">
+                  {pricesVary && data.ticket_price !== '0.00' && (
+                    <span className="text-base font-normal text-ink-soft">From </span>
+                  )}
                   {formatMoney(data.ticket_price)}
                   {data.ticket_price !== '0.00' && <span className="text-base font-normal text-ink-soft"> per ticket</span>}
                 </p>
@@ -65,6 +92,21 @@ export function EventDetailsPage() {
                 >
                   {data.available_seats.toLocaleString('en-IN')} of {data.total_seats.toLocaleString('en-IN')} seats left
                 </p>
+                {hasSections && (
+                  <dl className="mt-4 space-y-2 border-t border-rule pt-4 text-sm">
+                    {sections.map((sec) => (
+                      <div key={sec.id} className="flex items-baseline justify-between gap-2">
+                        <dt className="font-medium text-ink">
+                          {sec.name}{' '}
+                          <span className="font-normal text-ink-soft tabular-nums">
+                            ({sec.available_seats === 0 ? 'Sold out' : `${sec.available_seats.toLocaleString('en-IN')} left`})
+                          </span>
+                        </dt>
+                        <dd className="font-semibold tabular-nums">{formatMoney(sec.ticket_price)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
                 <div className="mt-5">
                   {user?.role === 'admin' ? (
                     <AdminPanel event={data} />

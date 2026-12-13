@@ -57,4 +57,4 @@ def archive_event(event_id: uuid.UUID, session: DatabaseSession) -> None:
 
 @router.post("/{event_id}/add-seats", response_model=EventResponse, dependencies=ADMIN_ONLY)
 def add_seats(event_id: uuid.UUID, data: AddSeatsRequest, session: DatabaseSession) -> Event:
-    return service.add_seats(session, event_id, data.seats)
+    return service.add_seats(session, event_id, data.seats, data.section_id)

@@ -1,6 +1,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiRequest } from './api-client'
 
+export interface EventSection {
+  id: string
+  name: string
+  ticket_price: string
+  total_seats: number
+  available_seats: number
+  sort_order: number
+}
+
 export interface EventData {
   id: string
   event_code: string
@@ -13,6 +22,7 @@ export interface EventData {
   ticket_price: string
   total_seats: number
   available_seats: number
+  sections?: EventSection[]
   archived_at: string | null
   created_at: string
   updated_at: string

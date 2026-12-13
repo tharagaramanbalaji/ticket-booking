@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { buttonStyles } from '../../components/ui/button-styles'
+import { SelectField } from '../../components/ui/SelectField'
 import { TextField } from '../../components/ui/TextField'
 import { useFocusFirstInvalid } from '../../lib/page'
 import { useAddSeats, useArchiveEvent } from '../../services/admin-events'
@@ -32,11 +33,15 @@ export function AdminPanel({ event }: { event: EventData }) {
 }
 
 function AddSeats({ event }: { event: EventData }) {
+  const sections = event.sections ?? []
+  const [sectionId, setSectionId] = useState(sections[0]?.id ?? '')
   const [seats, setSeats] = useState('')
   const [error, setError] = useState<string>()
   const form = useFocusFirstInvalid(error)
   const [added, setAdded] = useState<number | null>(null)
   const add = useAddSeats(event.id)
+
+  const activeSectionId = sections.some((s) => s.id === sectionId) ? sectionId : (sections[0]?.id ?? '')
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -47,7 +52,7 @@ function AddSeats({ event }: { event: EventData }) {
     }
     setError(undefined)
     const count = Number(seats)
-    add.mutate(count, {
+    add.mutate(sections.length ? { seats: count, section_id: activeSectionId } : count, {
       onSuccess: () => {
         setAdded(count)
         setSeats('')
@@ -57,6 +62,17 @@ function AddSeats({ event }: { event: EventData }) {
 
   return (
     <form ref={form} noValidate onSubmit={submit} className="space-y-3 border-t border-rule pt-5">
+      {sections.length > 0 && (
+        <SelectField
+          label="Section"
+          value={activeSectionId}
+          onChange={(e) => setSectionId(e.target.value)}
+          options={sections.map((s) => ({
+            value: s.id,
+            label: `${s.name} (${s.available_seats} left)`,
+          }))}
+        />
+      )}
       <TextField
         label="Seats to add"
         placeholder="e.g. 25"

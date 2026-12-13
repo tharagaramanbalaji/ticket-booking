@@ -22,6 +22,9 @@ export function EventCard({ event }: { event: EventData }) {
   const isAdmin = user?.role === 'admin'
   const soldOut = event.available_seats === 0
   const low = !soldOut && event.available_seats <= LOW_SEATS
+  const sections = event.sections ?? []
+  const hasSections = sections.length >= 2
+  const pricesVary = hasSections && new Set(sections.map((s) => s.ticket_price)).size > 1
 
   return (
     <article
@@ -47,15 +50,23 @@ export function EventCard({ event }: { event: EventData }) {
           </Link>
         </h2>
         <p className="mt-1 text-ink-soft">{event.venue}</p>
-        <p className="mt-3">
+        <p className="mt-3 flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-stock px-2.5 py-1 text-xs font-semibold text-ink-soft capitalize">
             {event.category}
           </span>
+          {hasSections && (
+            <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-dark">
+              {sections.length} zones
+            </span>
+          )}
         </p>
 
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-5">
           <div>
             <p className="text-lg font-bold tabular-nums">
+              {pricesVary && event.ticket_price !== '0.00' && (
+                <span className="text-sm font-normal text-ink-soft">From </span>
+              )}
               {formatMoney(event.ticket_price)}
               {event.ticket_price !== '0.00' && <span className="text-sm font-normal text-ink-soft"> per ticket</span>}
             </p>

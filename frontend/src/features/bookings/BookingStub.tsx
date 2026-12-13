@@ -60,6 +60,7 @@ export function BookingStub({ booking }: { booking: Booking }) {
         </h2>
         <p className="mt-1 text-ink-soft">{booking.event.venue}</p>
         <p className="mt-3 font-semibold tabular-nums">
+          {booking.section_name ? `${booking.section_name} · ` : ''}
           {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'} · {formatMoney(booking.total_price)}
         </p>
         {booking.event.archived_at && (

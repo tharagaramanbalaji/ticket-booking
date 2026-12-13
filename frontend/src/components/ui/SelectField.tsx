@@ -1,8 +1,10 @@
 import { useId, type SelectHTMLAttributes } from 'react'
 
+type Option = string | { value: string; label: string }
+
 interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label: string
-  options: string[]
+  options: Option[]
   hint?: string
 }
 
@@ -21,9 +23,15 @@ export function SelectField({ label, options, hint, className = '', ...props }: 
         className="w-full rounded-lg border border-field bg-paper px-3 py-2.5 text-base outline-offset-2 disabled:border-rule disabled:bg-stock disabled:text-ink-soft"
         {...props}
       >
-        {options.map((option) => (
-          <option key={option}>{option}</option>
-        ))}
+        {options.map((option) =>
+          typeof option === 'string' ? (
+            <option key={option}>{option}</option>
+          ) : (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ),
+        )}
       </select>
       {hint && (
         <p id={hintId} className="mt-1.5 text-sm text-ink-soft">

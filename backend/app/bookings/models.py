@@ -3,11 +3,11 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Numeric, func
+from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Numeric, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.events.models import Event
+from app.events.models import Event, EventSection
 
 
 class BookingStatus(enum.StrEnum):
@@ -38,6 +38,10 @@ class Booking(Base):
     event_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("events.id", ondelete="RESTRICT"), index=True
     )
+    section_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("event_sections.id", ondelete="RESTRICT"), index=True
+    )
+    section_name: Mapped[str | None] = mapped_column(String(80))
     tickets: Mapped[int]
     # The price is copied, so a later price change never alters what the customer paid.
     unit_price_at_booking: Mapped[Decimal] = mapped_column(Numeric(10, 2))
@@ -53,3 +57,4 @@ class Booking(Base):
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     event: Mapped[Event] = relationship()
+    section: Mapped[EventSection | None] = relationship()

@@ -5,10 +5,21 @@ import { Button } from '../../components/ui/Button'
 import { buttonStyles } from '../../components/ui/button-styles'
 import { formatMoney, totalPrice } from '../../lib/format'
 import { bookingReference, useBookTickets, type Booking } from '../../services/bookings'
-import type { EventData } from '../../services/events'
+import type { EventData, EventSection } from '../../services/events'
+import { SectionZoneMap } from './SectionZoneMap'
 
-/** Choose how many tickets, see the total, then confirm. */
-export function BookingPanel({ event }: { event: EventData }) {
+/** Choose zone (when sectioned) and how many tickets, see the total, then confirm. */
+export function BookingPanel({
+  event,
+  selectedSection,
+  onSelectSection,
+  hideZoneMap = false,
+}: {
+  event: EventData
+  selectedSection?: EventSection
+  onSelectSection?: (section: EventSection) => void
+  hideZoneMap?: boolean
+}) {
   const book = useBookTickets(event.id)
   const inputId = useId()
   const messageId = useId()
@@ -22,12 +33,27 @@ export function BookingPanel({ event }: { event: EventData }) {
     if (booked) confirmationRef.current?.focus()
   }, [booked])
 
-  const max = event.available_seats
+  const sections = event.sections ?? []
+  const hasSections = sections.length >= 2
+  const activeSection = hasSections
+    ? selectedSection ?? sections.find((s) => s.available_seats > 0) ?? sections[0]
+    : undefined
+
+  const max = activeSection ? activeSection.available_seats : event.available_seats
+  const unitPrice = activeSection ? activeSection.ticket_price : event.ticket_price
   const tickets = Number.parseInt(value, 10)
-  const valid = Number.isInteger(tickets) && tickets >= 1 && tickets <= max
+  const valid = max > 0 && Number.isInteger(tickets) && tickets >= 1 && tickets <= max
+
+  function selectZone(section: EventSection) {
+    onSelectSection?.(section)
+    setProblem(undefined)
+    if (section.available_seats > 0 && Number.isInteger(tickets) && tickets > section.available_seats) {
+      setValue(String(section.available_seats))
+    }
+  }
 
   function change(next: number) {
-    setValue(String(Math.min(Math.max(next, 1), max)))
+    setValue(String(Math.min(Math.max(next, 1), Math.max(max, 1))))
     setProblem(undefined)
   }
 
@@ -42,7 +68,7 @@ export function BookingPanel({ event }: { event: EventData }) {
       inputRef.current?.focus()
       return
     }
-    book.mutate(tickets, {
+    book.mutate(activeSection ? { tickets, section_id: activeSection.id } : tickets, {
       onSuccess: (booking) => {
         setBooked(booking)
         setValue('1')
@@ -67,6 +93,7 @@ export function BookingPanel({ event }: { event: EventData }) {
             Booking confirmed
           </p>
           <p className="mt-1">
+            {booked.section_name && <span className="font-semibold">{booked.section_name} · </span>}
             {booked.tickets} {booked.tickets === 1 ? 'ticket' : 'tickets'} for {formatMoney(booked.total_price)}
           </p>
           <p className="mt-5 text-sm text-ink-soft">Booking reference</p>
@@ -98,11 +125,24 @@ export function BookingPanel({ event }: { event: EventData }) {
   return (
     <form noValidate onSubmit={submit} className="space-y-6">
       {book.isError && <Alert>{book.error.message}</Alert>}
+
+      {hasSections && !hideZoneMap && (
+        <div>
+          <p className="font-semibold">Choose your zone</p>
+          <p className="mb-3 text-sm text-ink-soft">Select a zone in front of the stage.</p>
+          <SectionZoneMap sections={sections} selectedId={activeSection?.id} onSelect={selectZone} />
+        </div>
+      )}
+
       <div>
         <label htmlFor={inputId} className="block font-semibold">
           Tickets
         </label>
-        <p className="text-sm text-ink-soft">Up to {max.toLocaleString('en-IN')} available.</p>
+        <p className="text-sm text-ink-soft">
+          {activeSection
+            ? `Up to ${max.toLocaleString('en-IN')} available in ${activeSection.name}.`
+            : `Up to ${max.toLocaleString('en-IN')} available.`}
+        </p>
         <div className="mt-3 flex items-center gap-2">
           <button
             type="button"
@@ -149,11 +189,11 @@ export function BookingPanel({ event }: { event: EventData }) {
       <p className="flex items-baseline justify-between border-t border-rule pt-5">
         <span className="font-semibold">Total</span>
         <span data-testid="booking-total" className="text-2xl font-bold tabular-nums">
-          {formatMoney(totalPrice(event.ticket_price, valid ? tickets : 1))}
+          {formatMoney(totalPrice(unitPrice, valid ? tickets : 1))}
         </span>
       </p>
 
-      <Button type="submit" disabled={book.isPending} className="w-full py-3">
+      <Button type="submit" disabled={book.isPending || max === 0} className="w-full py-3">
         {book.isPending ? 'Booking…' : 'Confirm booking'}
       </Button>
     </form>

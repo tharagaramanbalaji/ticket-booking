@@ -28,11 +28,16 @@ export function useUpdateEvent(id: string) {
   })
 }
 
+export type AddSeatsInput = number | { seats: number; section_id?: string }
+
 export function useAddSeats(id: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (seats: number) =>
-      apiRequest<EventData>(`/api/events/${encodeURIComponent(id)}/add-seats`, { method: 'POST', body: { seats } }),
+    mutationFn: (input: AddSeatsInput) =>
+      apiRequest<EventData>(`/api/events/${encodeURIComponent(id)}/add-seats`, {
+        method: 'POST',
+        body: typeof input === 'number' ? { seats: input } : input,
+      }),
     onSuccess: (event) => {
       queryClient.setQueryData(['event', id], event)
       return queryClient.invalidateQueries({ queryKey: ['events'] })

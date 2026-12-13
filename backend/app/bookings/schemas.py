@@ -13,6 +13,7 @@ from app.events.schemas import MAX_SEATS
 class BookTicketsRequest(RequestModel):
     # Strict, so that 1.5, "2" and true are refused instead of turned into a ticket count.
     tickets: Annotated[int, Field(strict=True, ge=1, le=MAX_SEATS)]
+    section_id: uuid.UUID | None = None
 
 
 class BookingEventSummary(ResponseModel):
@@ -29,6 +30,8 @@ class BookingEventSummary(ResponseModel):
 class BookingResponse(ResponseModel):
     id: uuid.UUID
     event: BookingEventSummary
+    section_id: uuid.UUID | None = None
+    section_name: str | None = None
     tickets: int
     unit_price_at_booking: Decimal
     total_price: Decimal

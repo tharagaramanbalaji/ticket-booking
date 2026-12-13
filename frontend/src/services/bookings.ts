@@ -12,6 +12,8 @@ export interface Booking {
     timezone: string
     archived_at: string | null
   }
+  section_id?: string | null
+  section_name?: string | null
   tickets: number
   unit_price_at_booking: string
   total_price: string
@@ -25,13 +27,15 @@ export function bookingReference(booking: Booking): string {
   return booking.id.replace(/-/g, '').slice(0, 8).toUpperCase()
 }
 
+export type BookTicketsInput = number | { tickets: number; section_id?: string }
+
 export function useBookTickets(eventId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (tickets: number) =>
+    mutationFn: (input: BookTicketsInput) =>
       apiRequest<Booking>(`/api/events/${encodeURIComponent(eventId)}/book`, {
         method: 'POST',
-        body: { tickets },
+        body: typeof input === 'number' ? { tickets: input } : input,
       }),
     // Refresh the seat counts whether the booking worked or was refused for lack of seats.
     onSettled: () =>

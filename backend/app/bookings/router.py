@@ -19,7 +19,7 @@ def book_tickets(
     user: CurrentCustomer,
     session: DatabaseSession,
 ) -> Booking:
-    return service.book_tickets(session, user, event_id, data.tickets)
+    return service.book_tickets(session, user, event_id, data.tickets, data.section_id)
 
 
 @router.get("/api/bookings/me", response_model=Page[BookingResponse])
