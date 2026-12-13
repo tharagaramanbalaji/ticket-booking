@@ -4,8 +4,9 @@ This folder holds the complete, original AI conversations used to build this pro
 
 | Tool | Used for | How the history is saved |
 |---|---|---|
-| Claude Code | Implementation | The session's original JSONL transcript |
-| ChatGPT | Specification, architecture and review | The original export, or a complete copy of the conversation if export is unavailable |
+| Claude Code | Phases 1–7 implementation, subagent reviews, initial Phase 8 verification | The session's original JSONL transcript |
+| Antigravity (Gemini) | Phase 8 frontend polish, optional section-based booking, Stage & Venue Zone map, final delivery | The session's original JSONL transcript |
+| ChatGPT | Specification, architecture and review | The shared conversation / export |
 
 ## Rules
 

@@ -2,11 +2,11 @@
 
 A full-stack application for discovering events and booking tickets, built with test-driven development for the Incubyte assessment.
 
-Customers can search upcoming events, book tickets, and view or cancel their bookings. Admins can create, update and archive events, and add seats. Bookings stay correct when several people compete for the last ticket.
+Customers can search upcoming events, book tickets (including interactive venue zone selection for multi-tier events), and view or cancel their bookings. Admins can create, update and archive events, configure optional ticket sections, and add seats. Bookings stay correct when several people compete for the last ticket.
 
 ## Status
 
-**Phase 8: delivery.** Every feature works in the API and the web app: customers register, log in, browse, search and filter upcoming events, book tickets on a booking page, see their bookings and cancel them before the event starts; admins create, edit and archive events and add seats. Both test suites pass (see the [test report](TEST_REPORT.md)). The AI conversation histories come next.
+**Phase 8: delivery (complete).** Every feature works in the API and the web app: customers register, log in, browse, search and filter upcoming events, choose a venue zone when an event uses tiered sections, book tickets on a booking page, see their bookings and cancel them before the event starts; admins create, edit and archive events, configure optional ticket sections with presets, and add seats. Both test suites pass (see the [test report](TEST_REPORT.md)), and the redacted AI conversation histories are recorded in [prompts/](prompts/README.md).
 
 ## Technology
 
@@ -110,17 +110,18 @@ The development server passes every `/api` request to `API_PROXY_TARGET`, or to 
 ## Testing
 
 ```sh
-cd backend && pytest --cov=app        # 236 tests, 99% coverage
-cd frontend && npm run test:coverage  # 113 tests, 97% line coverage
+cd backend && pytest --cov=app        # 246 tests, 98% coverage
+cd frontend && npm run test:coverage  # 122 tests, 96.3% line coverage
 ```
 
 The [test report](TEST_REPORT.md) lists the results by area, the concurrency tests and what is not covered.
 
 ## My AI Usage
 
-This project is developed with AI assistance:
+This project was developed with AI assistance across the full delivery lifecycle:
 
-- **ChatGPT** was used for the specification and architecture, and is used for review.
-- **Claude Code** is used for implementation.
+- **ChatGPT** was used for initial requirements specification, database and API architecture design, and mid-project review.
+- **Claude Code** was used for test-driven implementation across Phases 1–7, code/design review subagents, and initial Phase 8 verification.
+- **Antigravity (Gemini)** continued Phase 8 from Claude Code's handoff: finishing frontend polish and accessibility refinements, designing and building optional section-based booking with the centered Stage & Venue Zone map, verifying Docker/PostgreSQL/Vitest suites, and preparing the final delivery docs.
 
-Commits that AI contributed to carry a co-author trailer, and complete conversation histories are kept in [prompts/](prompts/README.md). This section will be completed before submission.
+Commits that AI contributed to carry `Co-authored-by` trailers matching the active assistant (`Claude` or `Gemini`), and redacted conversation histories are kept in [prompts/](prompts/README.md).
